@@ -2,6 +2,7 @@
 
 import {
   Award,
+  Bell,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   LogOut,
   Receipt,
   Scale,
+  Settings,
   ShieldCheck,
   Users,
   X,
@@ -143,8 +145,10 @@ export function Sidebar({
       id: "administration",
       label: "Administration",
       items: [
+        { name: "Notifications", href: "/notifications", icon: Bell },
         { name: "Staff & roles", href: "/employees", icon: Briefcase },
         { name: "Audit logs", href: "/audit-logs", icon: ShieldCheck },
+        { name: "Settings", href: "/settings", icon: Settings },
       ],
     },
   ];

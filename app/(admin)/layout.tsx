@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { Sidebar } from "@/components/admin/Sidebar";
+import NotificationBell from "@/components/notifications/NotificationBell";
+import PushPermissionBanner from "@/components/notifications/PushPermissionBanner";
 import api from "@/services/api";
 
 export default function AdminLayout({
@@ -66,10 +68,15 @@ export default function AdminLayout({
               </h2>
             </div>
           </div>
-          <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary">
-            <User size={20} />
+          <div className="flex items-center gap-4">
+            <NotificationBell />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary">
+              <User size={20} />
+            </div>
           </div>
         </header>
+
+        <PushPermissionBanner />
 
         <main className="flex-1 overflow-y-auto p-6 lg:p-10">{children}</main>
       </div>

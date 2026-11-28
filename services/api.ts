@@ -40,4 +40,69 @@ api.interceptors.response.use(
   },
 );
 
+export const registerFcmToken = async (token: string) => {
+  const response = await api.post("/notifications/fcm-token", {
+    token,
+    portal: "registrations",
+  });
+  return response.data;
+};
+
+export const getMyNotifications = async (params?: {
+  page?: number;
+  limit?: number;
+  unreadOnly?: boolean;
+  category?: string;
+}) => {
+  const response = await api.get("/notifications", { params });
+  return response.data;
+};
+
+export const getNotificationDetail = async (id: string) => {
+  const response = await api.get(`/notifications/${id}`);
+  return response.data;
+};
+
+export const markNotificationRead = async (id: string) => {
+  const response = await api.patch(`/notifications/${id}/read`);
+  return response.data;
+};
+
+export const markAllNotificationsRead = async () => {
+  const response = await api.patch("/notifications/read-all");
+  return response.data;
+};
+
+export const sendAdminNotification = async (data: {
+  title: string;
+  summary?: string;
+  body: string;
+  audience:
+    | "all"
+    | "students"
+    | "uncertified_students"
+    | "lecturers"
+    | "admins"
+    | "specific";
+  recipientIds?: string[];
+  priority?: "normal" | "high" | "urgent";
+  actionUrl?: string;
+  actionLabel?: string;
+}) => {
+  const response = await api.post("/notifications/admin/send", data);
+  return response.data;
+};
+
+export const getAdminSentNotifications = async () => {
+  const response = await api.get("/notifications/admin/sent");
+  return response.data;
+};
+
+export const getAdminNotificationRecipients = async (q?: string) => {
+  const response = await api.get("/notifications/admin/recipients", {
+    params: q ? { q } : undefined,
+  });
+  return response.data;
+};
+
 export default api;
