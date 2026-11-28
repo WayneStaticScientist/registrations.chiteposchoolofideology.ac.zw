@@ -11,6 +11,8 @@ import {
   LayoutDashboard,
   LogOut,
   Receipt,
+  Scale,
+  ShieldCheck,
   Users,
   X,
   type LucideIcon,
@@ -131,6 +133,7 @@ export function Sidebar({
       label: "Finance",
       items: [
         { name: "Payment history", href: "/payments", icon: Receipt },
+        { name: "Balances & arrears", href: "/balances", icon: Scale },
         { name: "Currencies", href: "/currencies", icon: Coins },
         { name: "Fee structures", href: "/fees", icon: CreditCard },
         { name: "Fee audit trail", href: "/fees/changelog", icon: History },
@@ -139,7 +142,10 @@ export function Sidebar({
     {
       id: "administration",
       label: "Administration",
-      items: [{ name: "Staff & roles", href: "/employees", icon: Briefcase }],
+      items: [
+        { name: "Staff & roles", href: "/employees", icon: Briefcase },
+        { name: "Audit logs", href: "/audit-logs", icon: ShieldCheck },
+      ],
     },
   ];
 

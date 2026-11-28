@@ -1,9 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Spinner } from "@heroui/spinner";
-import { ChevronRight, Loader2, RefreshCw, Search } from "lucide-react";
+import {
+  Activity,
+  ChevronRight,
+  FileSpreadsheet,
+  Loader2,
+  RefreshCw,
+  Search,
+  UserPlus,
+} from "lucide-react";
 
+import { AddStudentModal } from "@/components/enrollments/AddStudentModal";
+import { BulkImportStudentsModal } from "@/components/enrollments/BulkImportStudentsModal";
 import { EnrollmentDetailDrawer } from "@/components/enrollments/EnrollmentDetailDrawer";
 import api from "@/services/api";
 
@@ -78,6 +89,8 @@ export default function EnrollmentsPage() {
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [syncingBilling, setSyncingBilling] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const fetchMandatoryTotal = useCallback(async () => {
     try {
@@ -178,8 +191,8 @@ export default function EnrollmentsPage() {
             Review applications, fees, payments, and certifications in one place.
           </p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+        <div className="flex flex-wrap gap-2.5 sm:items-stretch">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm">
             <p className="text-xs font-bold uppercase tracking-wide text-primary">
               Current mandatory fees
             </p>
@@ -191,15 +204,31 @@ export default function EnrollmentsPage() {
             type="button"
             disabled={syncingBilling}
             onClick={() => void handleValidateBilling()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-5 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:opacity-60"
             title="Apply current mandatory fee total to all accepted and registered enrollments"
           >
             {syncingBilling ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <RefreshCw size={18} className="text-primary" />
+              <RefreshCw size={17} className="text-primary" />
             )}
             Validate billing
+          </button>
+          <button
+            type="button"
+            onClick={() => setBulkOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50"
+          >
+            <FileSpreadsheet size={17} className="text-primary" />
+            Bulk import
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90"
+          >
+            <UserPlus size={18} />
+            Add student
           </button>
         </div>
       </div>
@@ -339,8 +368,19 @@ export default function EnrollmentsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-6 py-4 text-right text-primary">
-                          <ChevronRight className="ml-auto" size={20} />
+                        <td className="px-6 py-4 text-right">
+                          <div className="inline-flex items-center justify-end gap-3">
+                            <Link
+                              href={`/enrollments/${enrollment._id}/academics`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              title="View attendance heatmap and quiz scores"
+                            >
+                              <Activity size={14} />
+                              Attendance &amp; quizzes
+                            </Link>
+                            <ChevronRight className="text-primary" size={20} />
+                          </div>
                         </td>
                       </tr>
                     );
@@ -385,6 +425,25 @@ export default function EnrollmentsPage() {
           onStatusUpdated={() => void fetchEnrollments()}
         />
       )}
+
+      <AddStudentModal
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onAdded={(createdId) => {
+          setPage(1);
+          void fetchEnrollments();
+          setSelectedId(createdId);
+        }}
+      />
+
+      <BulkImportStudentsModal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        onImported={() => {
+          setPage(1);
+          void fetchEnrollments();
+        }}
+      />
     </div>
   );
 }

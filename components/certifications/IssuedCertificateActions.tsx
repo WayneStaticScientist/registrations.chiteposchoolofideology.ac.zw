@@ -3,7 +3,10 @@
 import { Download, Eye, Loader2, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { CertificateTemplate } from "@/components/CertificateTemplate";
+import {
+  CertificateA4Preview,
+  CertificateTemplate,
+} from "@/components/CertificateTemplate";
 import { downloadCertificatePdf } from "@/lib/certificate-export";
 
 export type IssuedCertificateData = {
@@ -61,14 +64,14 @@ export function IssuedCertificateActions({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={() => setViewOpen(true)}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
         >
           <Eye size={14} />
-          View
+          View A4
         </button>
         <button
           type="button"
@@ -81,28 +84,28 @@ export function IssuedCertificateActions({
           ) : (
             <Download size={14} />
           )}
-          PDF
+          A4 PDF
         </button>
       </div>
 
       {viewOpen && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4"
           role="presentation"
         >
           <button
             type="button"
             aria-label="Close certificate preview"
-            className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"
             onClick={() => setViewOpen(false)}
           />
           <div
-            className="relative flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="relative flex max-h-[96vh] w-[96vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby={`cert-view-title-${templateKey}`}
           >
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
               <div className="min-w-0">
                 <h2
                   id={`cert-view-title-${templateKey}`}
@@ -111,7 +114,7 @@ export function IssuedCertificateActions({
                   {studentName}
                 </h2>
                 <p className="truncate font-mono text-xs text-primary">
-                  {certificate.certificateId}
+                  {certificate.certificateId} · A4 Landscape (297 × 210 mm)
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -119,14 +122,14 @@ export function IssuedCertificateActions({
                   type="button"
                   disabled={downloading}
                   onClick={() => void handleDownload()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
                 >
                   {downloading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <Download size={16} />
                   )}
-                  Download PDF
+                  Download A4 PDF
                 </button>
                 <button
                   type="button"
@@ -138,10 +141,9 @@ export function IssuedCertificateActions({
                 </button>
               </div>
             </div>
-            <div className="min-h-0 flex-1 overflow-auto bg-slate-100/80 p-4">
-              <div className="mx-auto w-fit origin-top scale-[0.38] sm:scale-[0.48] md:scale-[0.55]">
-                <CertificateTemplate
-                  variant="preview"
+            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-100 p-3 sm:p-6">
+              <div className="mx-auto max-w-[1123px]">
+                <CertificateA4Preview
                   certificateId={certificate.certificateId}
                   issueDate={certificate.issueDate}
                   performanceSummary={summary}

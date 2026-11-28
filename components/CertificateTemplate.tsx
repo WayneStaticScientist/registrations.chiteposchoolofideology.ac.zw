@@ -377,3 +377,56 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
     </div>
   );
 };
+
+/**
+ * Scales the fixed 1123x794 (96dpi A4 landscape) certificate template smoothly
+ * to fill 100% of its parent container width while preserving exact A4 proportions.
+ */
+export const CertificateA4Preview: React.FC<
+  Omit<CertificateTemplateProps, "variant">
+> = (props) => {
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = React.useState(0.65);
+
+  React.useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        setScale(w / 1123);
+      }
+    };
+
+    update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="w-full">
+      <div
+        className="relative w-full overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-slate-200"
+        style={{ height: `${Math.round(794 * scale)}px` }}
+      >
+        <div
+          style={{
+            width: "1123px",
+            height: "794px",
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        >
+          <CertificateTemplate {...props} variant="preview" />
+        </div>
+      </div>
+    </div>
+  );
+};

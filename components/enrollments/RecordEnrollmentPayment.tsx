@@ -19,6 +19,14 @@ type CurrencyOption = {
   decimals: number;
 };
 
+function todayLocalDateInput() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function RecordEnrollmentPayment({
   enrollmentId,
   amountDue,
@@ -36,6 +44,7 @@ export function RecordEnrollmentPayment({
   const [currencies, setCurrencies] = useState<CurrencyOption[]>([]);
   const [baseCode, setBaseCode] = useState(currency);
   const [method, setMethod] = useState<PaymentMethodValue>("cash");
+  const [paidDate, setPaidDate] = useState(todayLocalDateInput);
   const [payerPhone, setPayerPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,6 +90,7 @@ export function RecordEnrollmentPayment({
     setAmount("");
     setPaymentCurrency(baseCode);
     setMethod("cash");
+    setPaidDate(todayLocalDateInput());
     setPayerPhone("");
     setNotes("");
     setOpen(false);
@@ -96,11 +106,17 @@ export function RecordEnrollmentPayment({
 
     setBusy(true);
     try {
+      const today = todayLocalDateInput();
+      const paidAt =
+        paidDate && paidDate !== today
+          ? new Date(`${paidDate}T12:00:00`).toISOString()
+          : undefined;
       await api.post("/payments/admin/record", {
         enrollmentId,
         amount: parsed,
         currencyCode: paymentCurrency,
         method,
+        paidAt,
         payerPhone: payerPhone.trim() || undefined,
         notes: notes.trim() || undefined,
       });
@@ -182,7 +198,7 @@ export function RecordEnrollmentPayment({
             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           />
         </label>
-        <label className="block text-sm sm:col-span-2">
+        <label className="block text-sm">
           <span className="mb-1 block font-medium text-slate-700">Method used</span>
           <select
             required
@@ -196,6 +212,16 @@ export function RecordEnrollmentPayment({
               </option>
             ))}
           </select>
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1 block font-medium text-slate-700">Payment date</span>
+          <input
+            type="date"
+            value={paidDate}
+            max={todayLocalDateInput()}
+            onChange={(e) => setPaidDate(e.target.value)}
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+          />
         </label>
       </div>
 
