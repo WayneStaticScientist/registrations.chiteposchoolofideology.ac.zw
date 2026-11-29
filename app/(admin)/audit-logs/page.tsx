@@ -6,7 +6,9 @@ import {
   ExternalLink,
   Eye,
   FileSpreadsheet,
+  Globe,
   Loader2,
+  MapPin,
   Search,
   ShieldCheck,
   X,
@@ -44,6 +46,9 @@ type AuditLogEntry = {
   changes?: AuditChange[];
   metadata?: Record<string, unknown>;
   ipAddress?: string;
+  country?: string;
+  countryCode?: string;
+  city?: string;
   userAgent?: string;
   origin?: string;
   createdAt: string;
@@ -257,6 +262,8 @@ export default function AuditLogsPage() {
           "Target ID",
           "Summary",
           "Changes",
+          "Country",
+          "City",
           "IP Address",
         ],
         (res.data.data ?? []).map((entry) => [
@@ -280,6 +287,8 @@ export default function AuditLogsPage() {
                 )
                 .join("; ")
             : "",
+          entry.country ?? "",
+          entry.city ?? "",
           entry.ipAddress ?? "",
         ]),
       );
@@ -308,6 +317,8 @@ export default function AuditLogsPage() {
           targetLabel: entry.targetLabel || entry.targetId,
           summary: entry.summary,
           ipAddress: entry.ipAddress,
+          country: entry.country,
+          city: entry.city,
         })),
         filterNote || "All audit events",
       );
@@ -419,7 +430,7 @@ export default function AuditLogsPage() {
             />
             <input
               type="search"
-              placeholder="Search actor, summary, target, action, IP…"
+              placeholder="Search actor, summary, target, action, IP, country, city…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm"
@@ -539,7 +550,7 @@ export default function AuditLogsPage() {
                   <th className="px-4 py-3">Category / Action</th>
                   <th className="px-4 py-3">Target</th>
                   <th className="px-4 py-3">Summary</th>
-                  <th className="px-4 py-3">IP</th>
+                  <th className="px-4 py-3">Location / IP</th>
                   <th className="px-4 py-3 text-right">Inspect</th>
                 </tr>
               </thead>
@@ -614,8 +625,20 @@ export default function AuditLogsPage() {
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-zinc-500">
-                        {row.ipAddress || "—"}
+                      <td className="whitespace-nowrap px-4 py-3 text-xs">
+                        {row.city || row.country ? (
+                          <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                            <MapPin size={12} className="shrink-0 text-primary" />
+                            <span>
+                              {[row.city, row.country].filter(Boolean).join(", ")}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-zinc-400">—</span>
+                        )}
+                        <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                          {row.ipAddress || "—"}
+                        </p>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
@@ -751,6 +774,27 @@ export default function AuditLogsPage() {
               </div>
 
               <div className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2 text-xs">
+                <div>
+                  <p className="flex items-center gap-1 font-bold uppercase text-slate-400">
+                    <Globe size={12} /> Country
+                  </p>
+                  <p className="mt-0.5 font-semibold text-slate-800">
+                    {inspected.country || "—"}
+                    {inspected.countryCode ? (
+                      <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                        {inspected.countryCode}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+                <div>
+                  <p className="flex items-center gap-1 font-bold uppercase text-slate-400">
+                    <MapPin size={12} /> City
+                  </p>
+                  <p className="mt-0.5 font-semibold text-slate-800">
+                    {inspected.city || "—"}
+                  </p>
+                </div>
                 <div>
                   <p className="font-bold uppercase text-slate-400">IP address</p>
                   <p className="mt-0.5 font-mono text-slate-700">

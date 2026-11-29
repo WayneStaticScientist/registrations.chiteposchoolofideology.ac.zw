@@ -978,6 +978,8 @@ export type AuditLogReportRow = {
   targetLabel?: string;
   summary: string;
   ipAddress?: string;
+  country?: string;
+  city?: string;
 };
 
 export async function downloadAuditLogReportPdf(
@@ -997,19 +999,23 @@ export async function downloadAuditLogReportPdf(
     [
       { header: "Timestamp", width: 28, maxLines: 2 },
       { header: "Actor", width: 30, maxLines: 2 },
-      { header: "Category / Action", width: 30, maxLines: 2 },
-      { header: "Target", width: 26, maxLines: 2 },
-      { header: "Summary", width: 46, maxLines: 4 },
-      { header: "IP", width: CONTENT_W - 160, maxLines: 2 },
+      { header: "Category / Action", width: 28, maxLines: 2 },
+      { header: "Target", width: 25, maxLines: 2 },
+      { header: "Summary", width: 42, maxLines: 4 },
+      { header: "Location / IP", width: CONTENT_W - 153, maxLines: 3 },
     ],
-    entries.map((entry) => [
-      formatPdfTableDateTime(entry.createdAt),
-      entry.actorLabel,
-      `${entry.category.toUpperCase()}\n${entry.action}`,
-      entry.targetLabel || "—",
-      entry.summary,
-      entry.ipAddress || "—",
-    ]),
+    entries.map((entry) => {
+      const loc = [entry.city, entry.country].filter(Boolean).join(", ");
+      const locLine = [loc, entry.ipAddress].filter(Boolean).join("\n") || "—";
+      return [
+        formatPdfTableDateTime(entry.createdAt),
+        entry.actorLabel,
+        `${entry.category.toUpperCase()}\n${entry.action}`,
+        entry.targetLabel || "—",
+        entry.summary,
+        locLine,
+      ];
+    }),
   );
 
   drawDisclaimer(
