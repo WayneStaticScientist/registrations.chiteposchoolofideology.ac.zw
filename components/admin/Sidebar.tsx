@@ -229,6 +229,15 @@ export function Sidebar({
           >
             <X size={22} />
           </button>
+          <button
+            aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            className="hidden rounded-lg p-1.5 text-emerald-300 transition-colors hover:bg-emerald-900/60 hover:text-white lg:inline-flex"
+            title={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+            type="button"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            {isExpanded ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
+          </button>
         </div>
 
         <nav className="sidebar-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 overscroll-y-contain">

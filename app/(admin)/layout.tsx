@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, MessageSquare, User } from "lucide-react";
+import { Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -20,6 +20,24 @@ export default function AdminLayout({
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [unreadMessages, setUnreadMessages] = useState(0);
   const router = useRouter();
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("chitepo_admin_sidebar_expanded");
+      if (saved === "false") setIsExpanded(false);
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
+
+  const handleSetExpanded = (next: boolean) => {
+    setIsExpanded(next);
+    try {
+      window.localStorage.setItem("chitepo_admin_sidebar_expanded", String(next));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
 
   useEffect(() => {
     const verify = async () => {
@@ -74,7 +92,7 @@ export default function AdminLayout({
       <Sidebar
         isExpanded={isExpanded}
         isMobileOpen={isMobileOpen}
-        setIsExpanded={setIsExpanded}
+        setIsExpanded={handleSetExpanded}
         setIsMobileOpen={setIsMobileOpen}
       />
 
@@ -88,6 +106,15 @@ export default function AdminLayout({
               onClick={() => setIsMobileOpen(true)}
             >
               <Menu size={24} />
+            </button>
+            <button
+              aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+              className="hidden rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 lg:inline-flex"
+              title={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
+              type="button"
+              onClick={() => handleSetExpanded(!isExpanded)}
+            >
+              {isExpanded ? <PanelLeftClose size={22} /> : <PanelLeftOpen size={22} />}
             </button>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
