@@ -51,9 +51,13 @@ export function AddStudentModal({
       void getAcademicCourses()
         .then((res) => {
           const list: CourseOption[] = res.courses ?? [];
+
           setCourses(list);
           if (list.length > 0) {
-            setForm((prev) => ({ ...prev, courseId: prev.courseId || list[0]._id }));
+            setForm((prev) => ({
+              ...prev,
+              courseId: prev.courseId || list[0]._id,
+            }));
           }
         })
         .catch(() => setCourses([]));
@@ -65,7 +69,9 @@ export function AddStudentModal({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) onClose();
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, busy, onClose]);
 
@@ -75,6 +81,7 @@ export function AddStudentModal({
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const { name, value } = e.target;
+
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -87,39 +94,43 @@ export function AddStudentModal({
       form.password.trim().length > 0 &&
       form.password.trim().length < 6
     ) {
-      setError("Initial student portal password must be at least 6 characters.");
+      setError(
+        "Initial student portal password must be at least 6 characters.",
+      );
+
       return;
     }
 
     setBusy(true);
     try {
-      const res = await api.post<{ data: { _id: string; firstName: string; lastName: string } }>(
-        "/enrollments/admin/manual",
-        {
-          firstName: form.firstName.trim(),
-          lastName: form.lastName.trim(),
-          nationalId: form.nationalId.trim(),
-          phoneNumber: form.phoneNumber.trim(),
-          email: form.email.trim(),
-          countryOfResidence: form.countryOfResidence.trim(),
-          city: form.city.trim(),
-          birthCity: form.birthCity.trim(),
-          courseId: form.courseId || undefined,
-          bypassPrerequisites: form.bypassPrerequisites,
-          initialStatus: form.initialStatus,
-          password:
-            form.initialStatus === "registered" && form.password.trim()
-              ? form.password.trim()
-              : undefined,
-        },
-      );
+      const res = await api.post<{
+        data: { _id: string; firstName: string; lastName: string };
+      }>("/enrollments/admin/manual", {
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        nationalId: form.nationalId.trim(),
+        phoneNumber: form.phoneNumber.trim(),
+        email: form.email.trim(),
+        countryOfResidence: form.countryOfResidence.trim(),
+        city: form.city.trim(),
+        birthCity: form.birthCity.trim(),
+        courseId: form.courseId || undefined,
+        bypassPrerequisites: form.bypassPrerequisites,
+        initialStatus: form.initialStatus,
+        password:
+          form.initialStatus === "registered" && form.password.trim()
+            ? form.password.trim()
+            : undefined,
+      });
 
       const created = res.data.data;
       const name = `${created.firstName} ${created.lastName}`.trim();
+
       onAdded(created._id, name);
       onClose();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setError(axiosErr.response?.data?.error || "Could not add student.");
     } finally {
       setBusy(false);
@@ -132,18 +143,18 @@ export function AddStudentModal({
       role="presentation"
     >
       <button
-        type="button"
         aria-label="Close add student dialog"
         className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+        type="button"
         onClick={() => {
           if (!busy) onClose();
         }}
       />
       <div
+        aria-labelledby="add-student-title"
+        aria-modal="true"
         className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="add-student-title"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -151,7 +162,10 @@ export function AddStudentModal({
               <UserPlus size={20} />
             </div>
             <div>
-              <h2 id="add-student-title" className="text-lg font-bold text-slate-900">
+              <h2
+                className="text-lg font-bold text-slate-900"
+                id="add-student-title"
+              >
                 Add student manually
               </h2>
               <p className="text-xs text-slate-500">
@@ -160,78 +174,88 @@ export function AddStudentModal({
             </div>
           </div>
           <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            disabled={busy}
+            type="button"
+            onClick={onClose}
           >
             <X size={20} />
           </button>
         </div>
 
         <form
-          onSubmit={(e) => void handleSubmit(e)}
           className="flex-1 space-y-4 overflow-y-auto p-6 text-sm"
+          onSubmit={(e) => void handleSubmit(e)}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">First name *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                First name *
+              </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="firstName"
+                placeholder="e.g. Tatenda"
                 value={form.firstName}
                 onChange={handleChange}
-                placeholder="e.g. Tatenda"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">Last name *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                Last name *
+              </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="lastName"
+                placeholder="e.g. Moyo"
                 value={form.lastName}
                 onChange={handleChange}
-                placeholder="e.g. Moyo"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">National ID *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                National ID *
+              </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="nationalId"
+                placeholder="e.g. 631234567A42"
                 value={form.nationalId}
                 onChange={handleChange}
-                placeholder="e.g. 631234567A42"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">Phone number *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                Phone number *
+              </span>
               <input
                 required
-                type="tel"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="phoneNumber"
+                placeholder="+263771234567"
+                type="tel"
                 value={form.phoneNumber}
                 onChange={handleChange}
-                placeholder="+263771234567"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
 
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">Email address *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                Email address *
+              </span>
               <input
                 required
-                type="email"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="email"
+                placeholder="student@example.com"
+                type="email"
                 value={form.email}
                 onChange={handleChange}
-                placeholder="student@example.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
             <label className="block">
@@ -240,11 +264,11 @@ export function AddStudentModal({
               </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="countryOfResidence"
+                placeholder="Zimbabwe"
                 value={form.countryOfResidence}
                 onChange={handleChange}
-                placeholder="Zimbabwe"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
 
@@ -254,22 +278,24 @@ export function AddStudentModal({
               </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="city"
+                placeholder="Harare"
                 value={form.city}
                 onChange={handleChange}
-                placeholder="Harare"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
             <label className="block">
-              <span className="mb-1 block font-bold text-slate-700">Birth city *</span>
+              <span className="mb-1 block font-bold text-slate-700">
+                Birth city *
+              </span>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 name="birthCity"
+                placeholder="Bulawayo"
                 value={form.birthCity}
                 onChange={handleChange}
-                placeholder="Bulawayo"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
               />
             </label>
           </div>
@@ -282,10 +308,10 @@ export function AddStudentModal({
                     Course applying for
                   </span>
                   <select
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium outline-none focus:border-primary"
                     name="courseId"
                     value={form.courseId}
                     onChange={handleChange}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium outline-none focus:border-primary"
                   >
                     {courses.map((c) => (
                       <option key={c._id} value={c._id}>
@@ -296,24 +322,28 @@ export function AddStudentModal({
                 </label>
                 {(() => {
                   const sel = courses.find((c) => c._id === form.courseId);
+
                   if (!sel?.prerequisites?.length) return null;
+
                   return (
                     <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                       <p className="font-semibold">
                         Prerequisite(s):{" "}
-                        {sel.prerequisites.map((p) => `${p.code} — ${p.title}`).join(", ")}
+                        {sel.prerequisites
+                          .map((p) => `${p.code} — ${p.title}`)
+                          .join(", ")}
                       </p>
                       <label className="flex items-center gap-2 font-medium">
                         <input
-                          type="checkbox"
                           checked={form.bypassPrerequisites}
+                          className="h-3.5 w-3.5 accent-primary"
+                          type="checkbox"
                           onChange={(e) =>
                             setForm((prev) => ({
                               ...prev,
                               bypassPrerequisites: e.target.checked,
                             }))
                           }
-                          className="h-3.5 w-3.5 accent-primary"
                         />
                         Admin override prerequisites for this student
                       </label>
@@ -328,13 +358,14 @@ export function AddStudentModal({
                 Initial enrollment status
               </span>
               <select
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium outline-none focus:border-primary"
                 name="initialStatus"
                 value={form.initialStatus}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium outline-none focus:border-primary"
               >
                 <option value="accepted">
-                  Accepted — billed mandatory fees (can pay &amp; activate portal)
+                  Accepted — billed mandatory fees (can pay &amp; activate
+                  portal)
                 </option>
                 <option value="pending">Pending — awaiting review</option>
                 <option value="registered">
@@ -349,13 +380,13 @@ export function AddStudentModal({
                   Initial student portal password (optional, min 6 chars)
                 </span>
                 <input
-                  type="password"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-primary"
                   minLength={6}
                   name="password"
+                  placeholder="Provide a password to create their portal login immediately"
+                  type="password"
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="Provide a password to create their portal login immediately"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm outline-none focus:border-primary"
                 />
               </label>
             )}
@@ -369,17 +400,17 @@ export function AddStudentModal({
 
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
             <button
-              type="button"
-              disabled={busy}
-              onClick={onClose}
               className="rounded-xl border border-slate-200 px-5 py-2.5 font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              disabled={busy}
+              type="button"
+              onClick={onClose}
             >
               Cancel
             </button>
             <button
-              type="submit"
-              disabled={busy}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 font-bold text-white shadow-sm hover:bg-primary/90 disabled:opacity-60"
+              disabled={busy}
+              type="submit"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Save student

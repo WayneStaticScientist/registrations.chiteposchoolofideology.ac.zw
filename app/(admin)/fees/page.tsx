@@ -11,6 +11,7 @@ import {
   History,
   DollarSign,
 } from "lucide-react";
+
 import api from "@/services/api";
 
 interface FeeStructure {
@@ -49,6 +50,7 @@ export default function FeesPage() {
   const fetchFees = async () => {
     try {
       const res = await api.get("/payments/fees");
+
       if (res.data?.data) {
         setFees(res.data.data);
       }
@@ -67,8 +69,10 @@ export default function FeesPage() {
           params: { activeOnly: true },
         });
         const list = res.data?.data ?? [];
+
         if (list.length) setCurrencyOptions(list);
         const base = res.data?.baseCurrencyCode;
+
         if (base) {
           setFormData((prev) =>
             prev.currency === "USD" && base !== "USD"
@@ -91,7 +95,9 @@ export default function FeesPage() {
   );
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >,
   ) => {
     const target = e.target;
     const name = target.name;
@@ -99,6 +105,7 @@ export default function FeesPage() {
       target instanceof HTMLInputElement && target.type === "checkbox"
         ? target.checked
         : target.value;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -160,7 +167,7 @@ export default function FeesPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Spinner size="lg" color="success" />
+        <Spinner color="success" size="lg" />
       </div>
     );
   }
@@ -176,23 +183,23 @@ export default function FeesPage() {
             Fee structures
           </h1>
           <p className="mt-2 max-w-xl text-zinc-500">
-            Define mandatory and optional fees. Changes are logged with dates for audit and
-            printing. Accepted and registered students&apos; balances update when mandatory
-            fees change.
+            Define mandatory and optional fees. Changes are logged with dates
+            for audit and printing. Accepted and registered students&apos;
+            balances update when mandatory fees change.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/fees/changelog"
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 hover:bg-zinc-50"
+            href="/fees/changelog"
           >
             <History size={18} />
             Audit trail
           </Link>
           <button
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-primary/90"
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-primary/90"
           >
             <Plus size={18} />
             Add fee
@@ -283,9 +290,9 @@ export default function FeesPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
+                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
                         type="button"
                         onClick={() => openEdit(fee)}
-                        className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
                       >
                         <Pencil size={16} />
                         Edit
@@ -304,57 +311,66 @@ export default function FeesPage() {
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="sticky top-0 flex items-center justify-between border-b border-zinc-100 bg-white px-6 py-4">
               <h2 className="text-lg font-bold text-zinc-900">
-                {modalMode === "edit" ? "Update fee structure" : "New fee structure"}
+                {modalMode === "edit"
+                  ? "Update fee structure"
+                  : "New fee structure"}
               </h2>
               <button
+                className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100"
                 type="button"
                 onClick={closeModal}
-                className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100"
               >
                 ×
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+            <form className="space-y-5 p-6" onSubmit={handleSubmit}>
               {modalMode === "edit" && (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-                  Updates are recorded in the change log with today&apos;s date. Mandatory
-                  changes refresh billed amounts for accepted and registered students.
+                  Updates are recorded in the change log with today&apos;s date.
+                  Mandatory changes refresh billed amounts for accepted and
+                  registered students.
                 </p>
               )}
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700">Fee name</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  Fee name
+                </label>
                 <input
                   required
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-zinc-700">Amount</label>
+                  <label className="text-sm font-bold text-zinc-700">
+                    Amount
+                  </label>
                   <input
                     required
-                    type="number"
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                     min="0"
-                    step="0.01"
                     name="amount"
+                    step="0.01"
+                    type="number"
                     value={formData.amount}
                     onChange={handleInputChange}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-bold text-zinc-700">Currency</label>
+                  <label className="text-sm font-bold text-zinc-700">
+                    Currency
+                  </label>
                   <select
+                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                     name="currency"
                     value={formData.currency}
                     onChange={handleInputChange}
-                    className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                   >
                     {currencyOptions.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -367,14 +383,16 @@ export default function FeesPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700">Description</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  Description
+                </label>
                 <textarea
                   required
-                  rows={3}
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                   name="description"
+                  rows={3}
                   value={formData.description}
                   onChange={handleInputChange}
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
@@ -383,42 +401,43 @@ export default function FeesPage() {
                   Audit note (optional)
                 </label>
                 <input
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
                   name="note"
+                  placeholder="e.g. Board approval ref, intake 2026 adjustment"
                   value={formData.note}
                   onChange={handleInputChange}
-                  placeholder="e.g. Board approval ref, intake 2026 adjustment"
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>
 
               <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-100 bg-zinc-50 p-4">
                 <input
-                  type="checkbox"
-                  name="isMandatory"
                   checked={formData.isMandatory}
-                  onChange={handleInputChange}
                   className="mt-1 h-5 w-5 rounded accent-primary"
+                  name="isMandatory"
+                  type="checkbox"
+                  onChange={handleInputChange}
                 />
                 <span className="text-sm text-zinc-700">
                   <span className="font-bold">Mandatory fee</span>
                   <span className="mt-1 block text-xs text-zinc-500">
-                    Included in registration requirements and student balance due.
+                    Included in registration requirements and student balance
+                    due.
                   </span>
                 </span>
               </label>
 
               <div className="flex justify-end gap-2 border-t border-zinc-100 pt-4">
                 <button
+                  className="rounded-xl bg-zinc-100 px-5 py-2.5 text-sm font-bold text-zinc-700"
                   type="button"
                   onClick={closeModal}
-                  className="rounded-xl bg-zinc-100 px-5 py-2.5 text-sm font-bold text-zinc-700"
                 >
                   Cancel
                 </button>
                 <button
-                  type="submit"
-                  disabled={isSubmitting}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+                  disabled={isSubmitting}
+                  type="submit"
                 >
                   <CheckCircle size={18} />
                   {isSubmitting

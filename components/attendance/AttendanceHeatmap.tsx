@@ -8,9 +8,11 @@ function levelForCount(count: number, max: number): number {
   if (count <= 0) return 0;
   if (max <= 1) return count >= 1 ? 4 : 0;
   const ratio = count / max;
+
   if (ratio >= 0.75) return 4;
   if (ratio >= 0.5) return 3;
   if (ratio >= 0.25) return 2;
+
   return 1;
 }
 
@@ -24,6 +26,7 @@ const LEVEL_CLASS = [
 
 function parseUtcDate(isoDate: string): Date {
   const [y, m, d] = isoDate.split("-").map(Number);
+
   return new Date(Date.UTC(y, m - 1, d));
 }
 
@@ -44,9 +47,11 @@ export function AttendanceHeatmap({
 }) {
   const countByDate = useMemo(() => {
     const map = new Map<string, number>();
+
     for (const row of days) {
       map.set(row.date, row.count);
     }
+
     return map;
   }, [days]);
 
@@ -55,28 +60,33 @@ export function AttendanceHeatmap({
     const end = new Date(Date.UTC(year, 11, 31));
     const startDow = start.getUTCDay();
     const gridStart = new Date(start);
+
     gridStart.setUTCDate(gridStart.getUTCDate() - startDow);
 
     const cells: { date: string; count: number }[] = [];
     const cursor = new Date(gridStart);
+
     while (cursor <= end || cursor.getUTCDay() !== 0) {
       const iso = toIsoDate(cursor);
       const inYear = cursor.getUTCFullYear() === year;
+
       cells.push({
         date: iso,
-        count: inYear ? countByDate.get(iso) ?? 0 : 0,
+        count: inYear ? (countByDate.get(iso) ?? 0) : 0,
       });
       cursor.setUTCDate(cursor.getUTCDate() + 1);
       if (cursor > end && cursor.getUTCDay() === 0) break;
     }
 
     const weekColumns: (typeof cells)[] = [];
+
     for (let i = 0; i < cells.length; i += 7) {
       weekColumns.push(cells.slice(i, i + 7));
     }
 
     let max = 0;
     let sum = 0;
+
     for (const row of days) {
       max = Math.max(max, row.count);
       sum += row.count;
@@ -90,9 +100,13 @@ export function AttendanceHeatmap({
       const firstInYear = week.find(
         (c) => parseUtcDate(c.date).getUTCFullYear() === year,
       );
+
       if (!firstInYear) return "";
       const d = parseUtcDate(firstInYear.date);
-      return d.getUTCDate() <= 7 ? d.toLocaleString("en", { month: "short" }) : "";
+
+      return d.getUTCDate() <= 7
+        ? d.toLocaleString("en", { month: "short" })
+        : "";
     });
   }, [weeks, year]);
 
@@ -128,17 +142,21 @@ export function AttendanceHeatmap({
               {weeks.map((week, wi) => (
                 <div key={wi} className="flex flex-col gap-[3px]">
                   {week.map((cell) => {
-                    const inYear = parseUtcDate(cell.date).getUTCFullYear() === year;
-                    const level = inYear ? levelForCount(cell.count, maxCount) : 0;
+                    const inYear =
+                      parseUtcDate(cell.date).getUTCFullYear() === year;
+                    const level = inYear
+                      ? levelForCount(cell.count, maxCount)
+                      : 0;
+
                     return (
                       <div
                         key={cell.date}
+                        className={`h-[11px] w-[11px] rounded-sm ${inYear ? LEVEL_CLASS[level] : "bg-transparent"}`}
                         title={
                           inYear
                             ? `${cell.date}: ${cell.count} session${cell.count === 1 ? "" : "s"}`
                             : cell.date
                         }
-                        className={`h-[11px] w-[11px] rounded-sm ${inYear ? LEVEL_CLASS[level] : "bg-transparent"}`}
                       />
                     );
                   })}

@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+
 import api from "@/services/api";
 
 function LoginForm() {
@@ -28,7 +29,10 @@ function LoginForm() {
       await api.post("/auth/login", { email, password });
       window.location.href = "/";
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { error?: string; message?: string } } };
+      const axiosErr = err as {
+        response?: { data?: { error?: string; message?: string } };
+      };
+
       setError(
         axiosErr.response?.data?.error ||
           axiosErr.response?.data?.message ||
@@ -53,27 +57,29 @@ function LoginForm() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
           Registrations
         </p>
-        <h1 className="mt-2 text-2xl font-bold text-slate-800">Admin sign in</h1>
+        <h1 className="mt-2 text-2xl font-bold text-slate-800">
+          Admin sign in
+        </h1>
         <p className="mt-2 text-sm text-slate-500">
           Use your administrator credentials to continue.
         </p>
       </div>
 
-      <form onSubmit={handleLogin} className="space-y-4 px-8 py-8">
+      <form className="space-y-4 px-8 py-8" onSubmit={handleLogin}>
         <div>
           <label
-            htmlFor="admin-email"
             className="mb-2 block text-sm font-semibold text-slate-700"
+            htmlFor="admin-email"
           >
             Email
           </label>
           <input
-            id="admin-email"
-            type="email"
             required
             autoComplete="username"
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
+            id="admin-email"
             placeholder="admin@example.com"
+            type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -81,18 +87,18 @@ function LoginForm() {
 
         <div>
           <label
-            htmlFor="admin-password"
             className="mb-2 block text-sm font-semibold text-slate-700"
+            htmlFor="admin-password"
           >
             Password
           </label>
           <input
-            id="admin-password"
-            type="password"
             required
             autoComplete="current-password"
             className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
+            id="admin-password"
             placeholder="••••••••"
+            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -105,9 +111,9 @@ function LoginForm() {
         )}
 
         <button
-          type="submit"
-          disabled={loading}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white transition-colors hover:bg-primary/90 disabled:opacity-70"
+          disabled={loading}
+          type="submit"
         >
           {loading ? (
             <>

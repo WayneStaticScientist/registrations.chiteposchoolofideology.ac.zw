@@ -68,7 +68,9 @@ export default function AdminNotificationsPage() {
 
   // Compose state
   const [audience, setAudience] = useState<AudienceOption>("students");
-  const [priority, setPriority] = useState<"normal" | "high" | "urgent">("high");
+  const [priority, setPriority] = useState<"normal" | "high" | "urgent">(
+    "high",
+  );
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [actionUrl, setActionUrl] = useState("");
@@ -104,6 +106,7 @@ export default function AdminNotificationsPage() {
     setLoadingHistory(true);
     try {
       const res = await getAdminSentNotifications();
+
       setBroadcasts(res.broadcasts ?? []);
     } finally {
       setLoadingHistory(false);
@@ -114,6 +117,7 @@ export default function AdminNotificationsPage() {
     setLoadingInbox(true);
     try {
       const res = await getMyNotifications({ page: 1, limit: 25 });
+
       setInbox(res.notifications ?? []);
       setUnreadCount(res.unreadCount ?? 0);
     } finally {
@@ -133,6 +137,7 @@ export default function AdminNotificationsPage() {
         setRecipients(res.recipients ?? []);
       });
     }, 200);
+
     return () => clearTimeout(t);
   }, [audience, recipientQuery]);
 
@@ -153,10 +158,12 @@ export default function AdminNotificationsPage() {
 
     if (!title.trim() || !body.trim()) {
       setErrorFeedback("Please provide both a title and message body.");
+
       return;
     }
     if (audience === "specific" && selectedIds.length === 0) {
       setErrorFeedback("Select at least one recipient.");
+
       return;
     }
 
@@ -171,6 +178,7 @@ export default function AdminNotificationsPage() {
         actionUrl: actionUrl.trim() || undefined,
         actionLabel: actionLabel.trim() || undefined,
       });
+
       setStatusFeedback(
         `Notification saved for ${res.savedCount} recipient(s) (${res.fcmSent} live push alerts dispatched).`,
       );
@@ -185,6 +193,7 @@ export default function AdminNotificationsPage() {
       const msg =
         (err as { response?: { data?: { error?: string } } })?.response?.data
           ?.error || "Failed to dispatch notification.";
+
       setErrorFeedback(msg);
     } finally {
       setSending(false);
@@ -224,13 +233,13 @@ export default function AdminNotificationsPage() {
         <div className="flex flex-wrap items-center gap-2">
           {pushStatus !== "granted" && pushStatus !== "denied" && (
             <button
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600"
               type="button"
               onClick={() =>
                 void registerFcmPushToken(registerFcmToken, {
                   promptPermission: true,
                 }).then((r) => setPushStatus(r.status))
               }
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-600"
             >
               <BellRing size={14} />
               Enable Push Alerts
@@ -239,25 +248,25 @@ export default function AdminNotificationsPage() {
 
           <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1">
             <button
-              type="button"
-              onClick={() => setActiveTab("compose")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 activeTab === "compose"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600"
               }`}
+              type="button"
+              onClick={() => setActiveTab("compose")}
             >
               <Megaphone size={13} />
               Send Broadcast
             </button>
             <button
-              type="button"
-              onClick={() => setActiveTab("inbox")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors ${
                 activeTab === "inbox"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600"
               }`}
+              type="button"
+              onClick={() => setActiveTab("inbox")}
             >
               <Bell size={13} />
               My Inbox
@@ -276,8 +285,8 @@ export default function AdminNotificationsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
             {/* Composer Form */}
             <form
-              onSubmit={handleSend}
               className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-3"
+              onSubmit={handleSend}
             >
               <h2 className="text-lg font-bold text-slate-900">
                 Compose Notification
@@ -302,9 +311,11 @@ export default function AdminNotificationsPage() {
                     Target Audience
                   </label>
                   <select
-                    value={audience}
-                    onChange={(e) => setAudience(e.target.value as AudienceOption)}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-primary focus:bg-white"
+                    value={audience}
+                    onChange={(e) =>
+                      setAudience(e.target.value as AudienceOption)
+                    }
                   >
                     <option value="students">All Active Students</option>
                     <option value="uncertified_students">
@@ -322,13 +333,13 @@ export default function AdminNotificationsPage() {
                     Priority
                   </label>
                   <select
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-primary focus:bg-white"
                     value={priority}
                     onChange={(e) =>
                       setPriority(
                         e.target.value as "normal" | "high" | "urgent",
                       )
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none focus:border-primary focus:bg-white"
                   >
                     <option value="normal">Normal</option>
                     <option value="high">High (Gold Highlight)</option>
@@ -341,33 +352,36 @@ export default function AdminNotificationsPage() {
                 <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="relative">
                     <Search
-                      size={14}
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      size={14}
                     />
                     <input
+                      className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-primary"
+                      placeholder="Search students, lecturers, or admins..."
                       type="text"
                       value={recipientQuery}
                       onChange={(e) => setRecipientQuery(e.target.value)}
-                      placeholder="Search students, lecturers, or admins..."
-                      className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-primary"
                     />
                   </div>
                   <div className="max-h-40 space-y-1 overflow-y-auto">
                     {recipients.map((r) => {
                       const checked = selectedIds.includes(r._id);
+
                       return (
                         <label
                           key={r._id}
                           className={`flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-xs ${
-                            checked ? "bg-emerald-50 text-emerald-900" : "hover:bg-white"
+                            checked
+                              ? "bg-emerald-50 text-emerald-900"
+                              : "hover:bg-white"
                           }`}
                         >
                           <div className="flex items-center gap-2">
                             <input
-                              type="checkbox"
                               checked={checked}
-                              onChange={() => toggleRecipient(r._id)}
                               className="rounded border-slate-300 text-primary"
+                              type="checkbox"
+                              onChange={() => toggleRecipient(r._id)}
                             />
                             <span className="font-semibold">{r.name}</span>
                             <span className="text-slate-400">{r.email}</span>
@@ -390,12 +404,12 @@ export default function AdminNotificationsPage() {
                   Notification Title (supports [[gold]]...[[/gold]])
                 </label>
                 <input
-                  type="text"
                   required
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-primary focus:bg-white"
+                  placeholder="e.g. Important: [[gold]]Examination Timetable Released[[/gold]]"
+                  type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Important: [[gold]]Examination Timetable Released[[/gold]]"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none focus:border-primary focus:bg-white"
                 />
               </div>
 
@@ -406,38 +420,37 @@ export default function AdminNotificationsPage() {
                   </label>
                   <div className="flex items-center gap-1.5">
                     <button
-                      type="button"
-                      onClick={() => insertSnippet(" [[gold]]Gold Highlight[[/gold]] ")}
                       className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-700 hover:bg-amber-100"
+                      type="button"
+                      onClick={() =>
+                        insertSnippet(" [[gold]]Gold Highlight[[/gold]] ")
+                      }
                     >
-                      <Sparkles size={11} />
-                      + Gold Text
+                      <Sparkles size={11} />+ Gold Text
                     </button>
                     <button
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                       type="button"
                       onClick={() => insertSnippet(" **Bold Text** ")}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                     >
-                      <Bold size={11} />
-                      + Bold
+                      <Bold size={11} />+ Bold
                     </button>
                     <button
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                       type="button"
                       onClick={() => insertSnippet("\n• Key point here")}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                     >
-                      <List size={11} />
-                      + Bullet
+                      <List size={11} />+ Bullet
                     </button>
                   </div>
                 </div>
                 <textarea
-                  rows={6}
                   required
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-primary focus:bg-white"
+                  placeholder="Write your announcement here. Use [[gold]]gold text[[/gold]] and **bold text** for emphasis."
+                  rows={6}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  placeholder="Write your announcement here. Use [[gold]]gold text[[/gold]] and **bold text** for emphasis."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-primary focus:bg-white"
                 />
               </div>
 
@@ -447,11 +460,11 @@ export default function AdminNotificationsPage() {
                     Action Link (optional)
                   </label>
                   <input
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-primary focus:bg-white"
+                    placeholder="e.g. /schedules or /bursary"
                     type="text"
                     value={actionUrl}
                     onChange={(e) => setActionUrl(e.target.value)}
-                    placeholder="e.g. /schedules or /bursary"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                   />
                 </div>
                 <div>
@@ -459,26 +472,28 @@ export default function AdminNotificationsPage() {
                     Button Label (optional)
                   </label>
                   <input
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-primary focus:bg-white"
+                    placeholder="e.g. Open Schedules"
                     type="text"
                     value={actionLabel}
                     onChange={(e) => setActionLabel(e.target.value)}
-                    placeholder="e.g. Open Schedules"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                   />
                 </div>
               </div>
 
               <button
-                type="submit"
-                disabled={sending}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90 disabled:opacity-50"
+                disabled={sending}
+                type="submit"
               >
                 {sending ? (
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 className="animate-spin" size={16} />
                 ) : (
                   <Send size={16} />
                 )}
-                {sending ? "Sending Broadcast..." : "Send Notification & Push Alert"}
+                {sending
+                  ? "Sending Broadcast..."
+                  : "Send Notification & Push Alert"}
               </button>
             </form>
 
@@ -555,7 +570,10 @@ export default function AdminNotificationsPage() {
                         </span>
                       </div>
                       <h3 className="mt-1 font-bold text-slate-900">
-                        <FormattedNotificationText text={b.title} variant="title" />
+                        <FormattedNotificationText
+                          text={b.title}
+                          variant="title"
+                        />
                       </h3>
                       <p className="mt-0.5 text-xs text-slate-500 line-clamp-1">
                         {b.summary}
@@ -582,6 +600,7 @@ export default function AdminNotificationsPage() {
             </h2>
             {unreadCount > 0 && (
               <button
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700"
                 type="button"
                 onClick={() => {
                   setInbox((p) => p.map((n) => ({ ...n, isRead: true })));
@@ -589,7 +608,6 @@ export default function AdminNotificationsPage() {
                   void markAllNotificationsRead();
                   window.dispatchEvent(new Event("notifications:refresh"));
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700"
               >
                 <CheckCheck size={14} />
                 Mark all read
@@ -610,16 +628,17 @@ export default function AdminNotificationsPage() {
               {inbox.map((item) => {
                 const meta = getCategoryMeta(item.category);
                 const Icon = meta.icon;
+
                 return (
                   <button
                     key={item._id}
-                    type="button"
-                    onClick={() => void handleOpenInboxItem(item)}
                     className={`flex w-full items-start gap-4 rounded-2xl border p-5 text-left shadow-sm transition-all hover:border-amber-300 ${
                       !item.isRead
                         ? "border-amber-300 bg-amber-50/30"
                         : "border-slate-200 bg-white"
                     }`}
+                    type="button"
+                    onClick={() => void handleOpenInboxItem(item)}
                   >
                     <div
                       className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${meta.iconBg}`}

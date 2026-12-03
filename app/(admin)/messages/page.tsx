@@ -84,10 +84,12 @@ function formatDayLabel(iso: string) {
   const d = new Date(iso);
   const today = new Date();
   const yesterday = new Date();
+
   yesterday.setDate(today.getDate() - 1);
 
   if (d.toDateString() === today.toDateString()) return "Today";
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+
   return d.toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",
@@ -100,17 +102,22 @@ function formatShortTime(iso?: string) {
   if (!iso) return "";
   const d = new Date(iso);
   const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+
   if (diffMin < 1) return "Now";
   if (diffMin < 60) return `${diffMin}m`;
   const hrs = Math.floor(diffMin / 60);
+
   if (hrs < 24) return `${hrs}h`;
+
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
 function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
+
   if (parts.length === 0) return "?";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
@@ -123,7 +130,9 @@ function AdminMessagesContent() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(
     initialRoomId,
   );
-  const [mobileShowThread, setMobileShowThread] = useState(Boolean(initialRoomId));
+  const [mobileShowThread, setMobileShowThread] = useState(
+    Boolean(initialRoomId),
+  );
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [loadingRooms, setLoadingRooms] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
@@ -150,11 +159,15 @@ function AdminMessagesContent() {
   const [roomType, setRoomType] = useState<"course" | "group" | "direct">(
     "direct",
   );
-  const [contactTab, setContactTab] = useState<"all" | "students" | "lecturers" | "admins">("all");
+  const [contactTab, setContactTab] = useState<
+    "all" | "students" | "lecturers" | "admins"
+  >("all");
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomDescription, setNewRoomDescription] = useState("");
   const [selectedCourseId, setSelectedCourseId] = useState("");
-  const [selectedParticipants, setSelectedParticipants] = useState<string[]>([]);
+  const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
+    [],
+  );
   const [personFilter, setPersonFilter] = useState("");
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [modalError, setModalError] = useState("");
@@ -170,10 +183,12 @@ function AdminMessagesContent() {
   const loadRooms = useCallback(async () => {
     try {
       const res = await getMyChatRooms();
+
       if (res.currentUserId) {
         setMyId((prev) => prev || String(res.currentUserId));
       }
       const list: ChatRoomItem[] = res.rooms ?? [];
+
       setRooms(list);
       setSelectedRoomId((prev) => prev || list[0]?._id || null);
     } finally {
@@ -184,6 +199,7 @@ function AdminMessagesContent() {
   useEffect(() => {
     void loadRooms();
     const t = setInterval(() => void loadRooms(), 10_000);
+
     return () => clearInterval(t);
   }, [loadRooms]);
 
@@ -191,6 +207,7 @@ function AdminMessagesContent() {
     if (!silent) setLoadingMessages(true);
     try {
       const res = await getRoomMessages(roomId);
+
       setMessages(res.messages ?? []);
       setRooms((prev) =>
         prev.map((r) => (r._id === roomId ? { ...r, unreadCount: 0 } : r)),
@@ -207,6 +224,7 @@ function AdminMessagesContent() {
     if (!selectedRoomId) return;
     void loadMessages(selectedRoomId);
     const t = setInterval(() => void loadMessages(selectedRoomId, true), 5000);
+
     return () => clearInterval(t);
   }, [selectedRoomId, loadMessages]);
 
@@ -219,6 +237,7 @@ function AdminMessagesContent() {
     setShowNewModal(true);
     try {
       const res = await getChatContacts();
+
       setContacts({
         courses: res.courses ?? [],
         students: res.students ?? [],
@@ -237,12 +256,15 @@ function AdminMessagesContent() {
     if (contactTab === "students") return contacts.students;
     if (contactTab === "lecturers") return contacts.lecturers;
     if (contactTab === "admins") return contacts.admins;
+
     return [...contacts.students, ...contacts.lecturers, ...contacts.admins];
   }, [contactTab, contacts]);
 
   const filteredModalPeople = useMemo(() => {
     const q = personFilter.trim().toLowerCase();
+
     if (!q) return allPeople;
+
     return allPeople.filter(
       (p) =>
         p.name.toLowerCase().includes(q) ||
@@ -257,6 +279,7 @@ function AdminMessagesContent() {
     setModalError("");
     if (roomType === "direct" && selectedParticipants.length !== 1) {
       setModalError("Select 1 person for a direct conversation.");
+
       return;
     }
     if (
@@ -264,10 +287,12 @@ function AdminMessagesContent() {
       (!newRoomName.trim() || selectedParticipants.length === 0)
     ) {
       setModalError("Enter a group name and select at least 1 participant.");
+
       return;
     }
     if (roomType === "course" && !selectedCourseId) {
       setModalError("Select a module.");
+
       return;
     }
 
@@ -278,9 +303,11 @@ function AdminMessagesContent() {
         name: newRoomName.trim() || undefined,
         description: newRoomDescription.trim() || undefined,
         courseId: roomType === "course" ? selectedCourseId : undefined,
-        participantIds: roomType === "course" ? undefined : selectedParticipants,
+        participantIds:
+          roomType === "course" ? undefined : selectedParticipants,
         isCourseWide: roomType === "course",
       });
+
       setShowNewModal(false);
       setNewRoomName("");
       setNewRoomDescription("");
@@ -300,10 +327,12 @@ function AdminMessagesContent() {
   const sendCurrentMessage = async () => {
     if (!selectedRoomId || !messageText.trim() || sending) return;
     const text = messageText.trim();
+
     setMessageText("");
     setSending(true);
     try {
       const res = await sendRoomMessage(selectedRoomId, text);
+
       if (res.message) {
         setMessages((prev) => [...prev, res.message]);
       }
@@ -323,13 +352,19 @@ function AdminMessagesContent() {
 
   const filteredRooms = useMemo(() => {
     const q = roomSearch.trim().toLowerCase();
+
     return rooms.filter((r) => {
       if (roomFilter === "unread" && r.unreadCount === 0) return false;
-      if (roomFilter === "course" && r.type !== "course" && r.type !== "group") {
+      if (
+        roomFilter === "course" &&
+        r.type !== "course" &&
+        r.type !== "group"
+      ) {
         return false;
       }
       if (roomFilter === "direct" && r.type !== "direct") return false;
       if (!q) return true;
+
       return (
         r.name.toLowerCase().includes(q) ||
         (r.courseId?.code ?? "").toLowerCase().includes(q) ||
@@ -342,7 +377,9 @@ function AdminMessagesContent() {
 
   const visibleMessages = useMemo(() => {
     const q = messageQuery.trim().toLowerCase();
+
     if (!q) return messages;
+
     return messages.filter(
       (m) =>
         m.content.toLowerCase().includes(q) ||
@@ -384,9 +421,9 @@ function AdminMessagesContent() {
               </div>
 
               <button
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-primary/90"
                 type="button"
                 onClick={() => void openCreateModal()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-primary/90"
               >
                 <Plus size={14} />
                 New Chat
@@ -395,15 +432,15 @@ function AdminMessagesContent() {
 
             <div className="relative">
               <Search
-                size={14}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                size={14}
               />
               <input
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
+                placeholder="Search rooms or messages..."
                 type="text"
                 value={roomSearch}
                 onChange={(e) => setRoomSearch(e.target.value)}
-                placeholder="Search rooms or messages..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-xs text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
               />
             </div>
 
@@ -418,13 +455,13 @@ function AdminMessagesContent() {
               ).map((tab) => (
                 <button
                   key={tab.id}
-                  type="button"
-                  onClick={() => setRoomFilter(tab.id)}
                   className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                     roomFilter === tab.id
                       ? "bg-slate-900 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
                   }`}
+                  type="button"
+                  onClick={() => setRoomFilter(tab.id)}
                 >
                   {tab.label}
                 </button>
@@ -450,17 +487,18 @@ function AdminMessagesContent() {
             ) : (
               filteredRooms.map((r) => {
                 const active = r._id === selectedRoomId;
+
                 return (
                   <button
                     key={r._id}
+                    className={`relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-all ${
+                      active ? "bg-emerald-50/70" : "hover:bg-slate-50/90"
+                    }`}
                     type="button"
                     onClick={() => {
                       setSelectedRoomId(r._id);
                       setMobileShowThread(true);
                     }}
-                    className={`relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-all ${
-                      active ? "bg-emerald-50/70" : "hover:bg-slate-50/90"
-                    }`}
                   >
                     {active && (
                       <span
@@ -541,9 +579,9 @@ function AdminMessagesContent() {
                 threads, or participate in module-wide discussions.
               </p>
               <button
+                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-primary/90"
                 type="button"
                 onClick={() => void openCreateModal()}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-primary/90"
               >
                 <Plus size={14} />
                 Start Conversation
@@ -554,10 +592,10 @@ function AdminMessagesContent() {
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
                 <div className="flex min-w-0 items-center gap-3">
                   <button
+                    aria-label="Back to rooms"
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 md:hidden"
                     type="button"
                     onClick={() => setMobileShowThread(false)}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 md:hidden"
-                    aria-label="Back to rooms"
                   >
                     <ArrowLeft size={18} />
                   </button>
@@ -610,26 +648,26 @@ function AdminMessagesContent() {
 
                 <div className="flex items-center gap-1.5">
                   <button
-                    type="button"
-                    onClick={() => setShowMessageSearch((v) => !v)}
-                    title="Search messages"
                     className={`rounded-xl p-2 transition-colors ${
                       showMessageSearch
                         ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:bg-slate-100"
                     }`}
+                    title="Search messages"
+                    type="button"
+                    onClick={() => setShowMessageSearch((v) => !v)}
                   >
                     <Search size={17} />
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setShowInfoPanel((v) => !v)}
-                    title="Room details"
                     className={`rounded-xl p-2 transition-colors ${
                       showInfoPanel
                         ? "bg-primary/10 text-primary"
                         : "text-slate-500 hover:bg-slate-100"
                     }`}
+                    title="Room details"
+                    type="button"
+                    onClick={() => setShowInfoPanel((v) => !v)}
                   >
                     <Info size={17} />
                   </button>
@@ -638,19 +676,19 @@ function AdminMessagesContent() {
 
               {showMessageSearch && (
                 <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-6 py-2">
-                  <Search size={14} className="text-slate-400" />
+                  <Search className="text-slate-400" size={14} />
                   <input
+                    className="flex-1 bg-transparent text-xs text-slate-700 outline-none"
+                    placeholder="Filter messages in this room..."
                     type="text"
                     value={messageQuery}
                     onChange={(e) => setMessageQuery(e.target.value)}
-                    placeholder="Filter messages in this room..."
-                    className="flex-1 bg-transparent text-xs text-slate-700 outline-none"
                   />
                   {messageQuery && (
                     <button
+                      className="text-xs font-semibold text-slate-400 hover:text-slate-600"
                       type="button"
                       onClick={() => setMessageQuery("")}
-                      className="text-xs font-semibold text-slate-400 hover:text-slate-600"
                     >
                       Clear
                     </button>
@@ -691,6 +729,7 @@ function AdminMessagesContent() {
                         180_000;
 
                     const isMine = myId && String(m.senderId) === myId;
+
                     return (
                       <React.Fragment key={m._id}>
                         {showDateDivider && (
@@ -744,14 +783,19 @@ function AdminMessagesContent() {
                               </p>
                               <div
                                 className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${
-                                  isMine ? "text-emerald-100/80" : "text-slate-400"
+                                  isMine
+                                    ? "text-emerald-100/80"
+                                    : "text-slate-400"
                                 }`}
                               >
                                 <span>
-                                  {new Date(m.createdAt).toLocaleTimeString([], {
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  })}
+                                  {new Date(m.createdAt).toLocaleTimeString(
+                                    [],
+                                    {
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    },
+                                  )}
                                 </span>
                                 {isMine && <CheckCheck size={12} />}
                               </div>
@@ -774,11 +818,13 @@ function AdminMessagesContent() {
                   ].map((tpl) => (
                     <button
                       key={tpl}
+                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary/40 hover:bg-emerald-50/50 hover:text-primary"
                       type="button"
                       onClick={() =>
-                        setMessageText((prev) => (prev ? `${prev} ${tpl}` : tpl))
+                        setMessageText((prev) =>
+                          prev ? `${prev} ${tpl}` : tpl,
+                        )
                       }
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary/40 hover:bg-emerald-50/50 hover:text-primary"
                     >
                       + {tpl.slice(0, 34)}…
                     </button>
@@ -786,13 +832,15 @@ function AdminMessagesContent() {
                 </div>
 
                 <form
+                  className="flex items-end gap-2.5"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void sendCurrentMessage();
                   }}
-                  className="flex items-end gap-2.5"
                 >
                   <textarea
+                    className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
+                    placeholder={`Message ${activeRoom.name}... (Enter to send, Shift+Enter for new line)`}
                     rows={1}
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
@@ -802,16 +850,14 @@ function AdminMessagesContent() {
                         void sendCurrentMessage();
                       }
                     }}
-                    placeholder={`Message ${activeRoom.name}... (Enter to send, Shift+Enter for new line)`}
-                    className="max-h-32 min-h-[44px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 outline-none transition-all focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15"
                   />
                   <button
-                    type="submit"
-                    disabled={sending || !messageText.trim()}
                     className="inline-flex h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
+                    disabled={sending || !messageText.trim()}
+                    type="submit"
                   >
                     {sending ? (
-                      <Loader2 size={15} className="animate-spin" />
+                      <Loader2 className="animate-spin" size={15} />
                     ) : (
                       <Send size={15} />
                     )}
@@ -829,9 +875,9 @@ function AdminMessagesContent() {
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
               <h3 className="text-sm font-bold text-slate-900">Room Details</h3>
               <button
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
                 type="button"
                 onClick={() => setShowInfoPanel(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
               >
                 <X size={16} />
               </button>
@@ -845,7 +891,9 @@ function AdminMessagesContent() {
                   {activeRoom.name}
                 </p>
                 {activeRoom.description && (
-                  <p className="mt-1 text-slate-600">{activeRoom.description}</p>
+                  <p className="mt-1 text-slate-600">
+                    {activeRoom.description}
+                  </p>
                 )}
               </div>
 
@@ -899,8 +947,8 @@ function AdminMessagesContent() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-            onClick={() => setShowNewModal(false)}
             role="presentation"
+            onClick={() => setShowNewModal(false)}
           />
           <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
@@ -913,9 +961,9 @@ function AdminMessagesContent() {
                 </p>
               </div>
               <button
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
                 type="button"
                 onClick={() => setShowNewModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
               >
                 <X size={18} />
               </button>
@@ -927,7 +975,7 @@ function AdminMessagesContent() {
               </div>
             )}
 
-            <form onSubmit={handleCreateRoom} className="space-y-4">
+            <form className="space-y-4" onSubmit={handleCreateRoom}>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
@@ -938,17 +986,17 @@ function AdminMessagesContent() {
                 ).map((opt) => (
                   <button
                     key={opt.id}
+                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+                      roomType === opt.id
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
                     type="button"
                     onClick={() => {
                       setRoomType(opt.id);
                       setSelectedParticipants([]);
                       setModalError("");
                     }}
-                    className={`rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-                      roomType === opt.id
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
                   >
                     {opt.label}
                   </button>
@@ -961,9 +1009,9 @@ function AdminMessagesContent() {
                     Module (All Active Students Included)
                   </label>
                   <select
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                     value={selectedCourseId}
                     onChange={(e) => setSelectedCourseId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   >
                     {contacts.courses.length === 0 ? (
                       <option value="">No modules created yet</option>
@@ -982,31 +1030,40 @@ function AdminMessagesContent() {
                     {(
                       [
                         { id: "all", label: "All" },
-                        { id: "students", label: `Students (${contacts.students.length})` },
-                        { id: "lecturers", label: `Lecturers (${contacts.lecturers.length})` },
-                        { id: "admins", label: `Admins (${contacts.admins.length})` },
+                        {
+                          id: "students",
+                          label: `Students (${contacts.students.length})`,
+                        },
+                        {
+                          id: "lecturers",
+                          label: `Lecturers (${contacts.lecturers.length})`,
+                        },
+                        {
+                          id: "admins",
+                          label: `Admins (${contacts.admins.length})`,
+                        },
                       ] as const
                     ).map((t) => (
                       <button
                         key={t.id}
-                        type="button"
-                        onClick={() => setContactTab(t.id)}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${
                           contactTab === t.id
                             ? "bg-slate-800 text-white"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
+                        type="button"
+                        onClick={() => setContactTab(t.id)}
                       >
                         {t.label}
                       </button>
                     ))}
                   </div>
                   <input
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-primary"
+                    placeholder="Search by name, email, or National ID..."
                     type="text"
                     value={personFilter}
                     onChange={(e) => setPersonFilter(e.target.value)}
-                    placeholder="Search by name, email, or National ID..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-primary"
                   />
                   <div className="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-slate-200 p-2">
                     {filteredModalPeople.length === 0 ? (
@@ -1015,7 +1072,10 @@ function AdminMessagesContent() {
                       </p>
                     ) : (
                       filteredModalPeople.map((person) => {
-                        const checked = selectedParticipants.includes(person._id);
+                        const checked = selectedParticipants.includes(
+                          person._id,
+                        );
+
                         return (
                           <label
                             key={person._id}
@@ -1027,8 +1087,10 @@ function AdminMessagesContent() {
                           >
                             <div className="flex min-w-0 items-center gap-2">
                               <input
-                                type={roomType === "direct" ? "radio" : "checkbox"}
                                 checked={checked}
+                                type={
+                                  roomType === "direct" ? "radio" : "checkbox"
+                                }
                                 onChange={() => {
                                   if (roomType === "direct") {
                                     setSelectedParticipants([person._id]);
@@ -1064,15 +1126,15 @@ function AdminMessagesContent() {
                       Room Name {roomType === "course" ? "(optional)" : ""}
                     </label>
                     <input
-                      type="text"
-                      value={newRoomName}
-                      onChange={(e) => setNewRoomName(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                       placeholder={
                         roomType === "course"
                           ? "Defaults to Module Code — Title Room"
                           : "e.g. Admissions Coordination Group"
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                      type="text"
+                      value={newRoomName}
+                      onChange={(e) => setNewRoomName(e.target.value)}
                     />
                   </div>
                   <div>
@@ -1080,11 +1142,11 @@ function AdminMessagesContent() {
                       Description (optional)
                     </label>
                     <input
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+                      placeholder="Purpose of this room..."
                       type="text"
                       value={newRoomDescription}
                       onChange={(e) => setNewRoomDescription(e.target.value)}
-                      placeholder="Purpose of this room..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                     />
                   </div>
                 </>
@@ -1092,16 +1154,16 @@ function AdminMessagesContent() {
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
                   type="button"
                   onClick={() => setShowNewModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600"
                 >
                   Cancel
                 </button>
                 <button
-                  type="submit"
-                  disabled={creatingRoom}
                   className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                  disabled={creatingRoom}
+                  type="submit"
                 >
                   {creatingRoom ? "Creating..." : "Create Chat"}
                 </button>

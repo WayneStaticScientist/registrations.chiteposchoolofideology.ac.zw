@@ -18,7 +18,9 @@ const ROW_ALT: [number, number, number] = [250, 250, 250];
 export function formatExactDateTime(value?: string | Date | null): string {
   if (!value) return "—";
   const d = typeof value === "string" ? new Date(value) : value;
+
   if (Number.isNaN(d.getTime())) return "—";
+
   return d.toLocaleString(undefined, {
     year: "numeric",
     month: "long",
@@ -37,7 +39,9 @@ export function formatExactDateTimeTable(value?: string | Date | null): {
 } {
   if (!value) return { date: "—", time: "" };
   const d = typeof value === "string" ? new Date(value) : value;
+
   if (Number.isNaN(d.getTime())) return { date: "—", time: "" };
+
   return {
     date: d.toLocaleDateString(undefined, {
       year: "numeric",
@@ -56,7 +60,9 @@ export function formatExactDateTimeTable(value?: string | Date | null): {
 /** Two-line date/time for PDF table cells (full precision in receipts). */
 function formatPdfTableDateTime(value?: string | Date | null): string {
   const parts = formatExactDateTimeTable(value);
+
   if (parts.time) return `${parts.date}\n${parts.time}`;
+
   return parts.date;
 }
 
@@ -85,17 +91,21 @@ function pdfWrapLines(
   const innerW = Math.max(maxWidthMm, 12);
   const lines = parts.flatMap((part) => {
     const wrapped = pdf.splitTextToSize(part, innerW);
+
     return Array.isArray(wrapped) ? wrapped : [wrapped];
   });
+
   return lines.map((line) => String(line));
 }
 
 function statusLabel(status: string): string {
   const s = status.toLowerCase();
+
   if (s === "paid") return "Payment confirmed";
   if (s === "pending") return "Awaiting confirmation";
   if (s === "failed") return "Payment unsuccessful";
   if (s === "reversed") return "Payment reversed / voided";
+
   return status;
 }
 
@@ -103,6 +113,7 @@ function actionLabel(entry: { isBaseline?: boolean; action: string }): string {
   if (entry.isBaseline) return "Baseline record";
   if (entry.action === "created") return "Fee structure created";
   if (entry.action === "updated") return "Fee structure updated";
+
   return entry.action;
 }
 
@@ -118,10 +129,13 @@ async function loadLogoDataUrl(): Promise<string | null> {
   if (logoDataUrlCache !== undefined) return logoDataUrlCache;
   try {
     const res = await fetch(LOGO_PATH);
+
     if (!res.ok) throw new Error("logo missing");
     const blob = await res.blob();
+
     logoDataUrlCache = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
+
       reader.onloadend = () => resolve(reader.result as string);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
@@ -129,11 +143,13 @@ async function loadLogoDataUrl(): Promise<string | null> {
   } catch {
     logoDataUrlCache = null;
   }
+
   return logoDataUrlCache;
 }
 
 async function newPdfWriter(): Promise<PdfWriter> {
   const { default: JsPDF } = await import("jspdf");
+
   return {
     pdf: new JsPDF({ unit: "mm", format: "a4" }),
     y: MARGIN,
@@ -200,6 +216,7 @@ async function drawBrandedHeader(
 
 function stampFooters(w: PdfWriter) {
   const total = w.pdf.getNumberOfPages();
+
   for (let p = 1; p <= total; p++) {
     w.pdf.setPage(p);
     w.pdf.setDrawColor(...BORDER);
@@ -260,9 +277,7 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
   const pad = 2.5;
 
   const normalized: KvRow[] = rows.map((row) =>
-    Array.isArray(row)
-      ? { label: row[0], value: row[1], layout: "row" }
-      : row,
+    Array.isArray(row) ? { label: row[0], value: row[1], layout: "row" } : row,
   );
 
   normalized.forEach((row) => {
@@ -275,6 +290,7 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
       );
       const bodyH = kvContentHeight(valueLines.length);
       const blockH = KV_HEADER_H + bodyH;
+
       ensureSpace(w, blockH + 2);
 
       w.pdf.setFillColor(ROW_ALT[0], ROW_ALT[1], ROW_ALT[2]);
@@ -291,6 +307,7 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
       );
 
       const bodyTop = w.y + KV_HEADER_H;
+
       w.y = bodyTop;
       w.pdf.setFillColor(255, 255, 255);
       w.pdf.rect(MARGIN, w.y, CONTENT_W, bodyH, "F");
@@ -302,6 +319,7 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
         w.pdf.text(String(line), MARGIN + pad, kvTextBaseline(w.y, li));
       });
       w.y += bodyH + 3;
+
       return;
     }
 
@@ -312,6 +330,7 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
       KV_FONT_SIZE,
     );
     const rowH = kvContentHeight(valueLines.length);
+
     ensureSpace(w, rowH + 1);
 
     w.pdf.setFillColor(ROW_ALT[0], ROW_ALT[1], ROW_ALT[2]);
@@ -326,7 +345,11 @@ function drawKvTable(w: PdfWriter, rows: Array<KvRow | [string, string]>) {
     w.pdf.setFontSize(KV_FONT_SIZE);
     w.pdf.setFont("helvetica", "bold");
     w.pdf.setTextColor(TEXT_MUTED[0], TEXT_MUTED[1], TEXT_MUTED[2]);
-    w.pdf.text(sanitizePdfText(row.label), MARGIN + pad, kvTextBaseline(w.y, 0));
+    w.pdf.text(
+      sanitizePdfText(row.label),
+      MARGIN + pad,
+      kvTextBaseline(w.y, 0),
+    );
 
     w.pdf.setFont("helvetica", "normal");
     w.pdf.setTextColor(TEXT_BODY[0], TEXT_BODY[1], TEXT_BODY[2]);
@@ -358,19 +381,18 @@ function wrapCellLines(
 ): string[] {
   const innerW = Math.max(widthMm - TABLE_CELL_PAD * 2, 10);
   const lines = pdfWrapLines(pdf, raw, innerW, fontSize);
+
   if (lines.length <= maxLines) return lines;
   const kept = lines.slice(0, maxLines);
   const last = kept[maxLines - 1];
-  kept[maxLines - 1] = last.length > 3 ? `${last.slice(0, last.length - 1)}…` : `${last}…`;
+
+  kept[maxLines - 1] =
+    last.length > 3 ? `${last.slice(0, last.length - 1)}…` : `${last}…`;
+
   return kept;
 }
 
-function drawCellLines(
-  pdf: jsPDF,
-  lines: string[],
-  x: number,
-  y: number,
-) {
+function drawCellLines(pdf: jsPDF, lines: string[], x: number, y: number) {
   lines.forEach((line, idx) => {
     pdf.text(
       String(line),
@@ -390,12 +412,16 @@ function drawTable(w: PdfWriter, columns: TableColumn[], data: string[][]) {
     w.pdf.rect(MARGIN, w.y, CONTENT_W, headerH, "F");
 
     let x = MARGIN;
+
     w.pdf.setFont("helvetica", "bold");
     w.pdf.setFontSize(fontSize);
     w.pdf.setTextColor(255, 255, 255);
 
     columns.forEach((col) => {
-      const label = wrapCellLines(w.pdf, col.header, col.width, fontSize, 1)[0] ?? col.header;
+      const label =
+        wrapCellLines(w.pdf, col.header, col.width, fontSize, 1)[0] ??
+        col.header;
+
       w.pdf.text(String(label), x + TABLE_CELL_PAD, w.y + 5.5);
       x += col.width;
     });
@@ -436,7 +462,10 @@ function drawTable(w: PdfWriter, columns: TableColumn[], data: string[][]) {
     }
 
     const bg =
-      rowIndex % 2 === 0 ? ROW_ALT : ([255, 255, 255] as [number, number, number]);
+      rowIndex % 2 === 0
+        ? ROW_ALT
+        : ([255, 255, 255] as [number, number, number]);
+
     w.pdf.setFillColor(bg[0], bg[1], bg[2]);
     w.pdf.rect(MARGIN, w.y, CONTENT_W, rowH, "F");
     w.pdf.setDrawColor(BORDER[0], BORDER[1], BORDER[2]);
@@ -444,6 +473,7 @@ function drawTable(w: PdfWriter, columns: TableColumn[], data: string[][]) {
     w.pdf.rect(MARGIN, w.y, CONTENT_W, rowH, "S");
 
     let x = MARGIN;
+
     columns.forEach((col, ci) => {
       if (ci > 0) w.pdf.line(x, w.y, x, w.y + rowH);
       w.pdf.setTextColor(30, 30, 30);
@@ -457,7 +487,12 @@ function drawTable(w: PdfWriter, columns: TableColumn[], data: string[][]) {
   w.y += 5;
 }
 
-function drawAmountHighlight(w: PdfWriter, label: string, amount: string, statusText: string) {
+function drawAmountHighlight(
+  w: PdfWriter,
+  label: string,
+  amount: string,
+  statusText: string,
+) {
   ensureSpace(w, 28);
   w.pdf.setDrawColor(...BRAND_GREEN);
   w.pdf.setLineWidth(0.4);
@@ -483,6 +518,7 @@ function drawDisclaimer(w: PdfWriter, text: string) {
   w.pdf.setDrawColor(...BORDER);
   const lines = w.pdf.splitTextToSize(text, CONTENT_W - 8) as string[];
   const boxH = lines.length * 4 + 8;
+
   w.pdf.roundedRect(MARGIN, w.y, CONTENT_W, boxH, 1.5, 1.5, "FD");
   w.pdf.setFontSize(7.5);
   w.pdf.setTextColor(...TEXT_MUTED);
@@ -520,12 +556,14 @@ export type PaymentReceiptData = {
 
 export async function downloadPaymentReceiptPdf(row: PaymentReceiptData) {
   const w = await newPdfWriter();
+
   await drawBrandedHeader(w, "Payment receipt", [
     `Transaction reference: ${row.reference}`,
     `Document issued: ${w.generatedAt}`,
   ]);
 
   const base = row.baseCurrencyCode ?? "USD";
+
   drawAmountHighlight(
     w,
     row.status === "reversed" ? "Amount (reversed)" : "Amount (base ledger)",
@@ -543,6 +581,7 @@ export async function downloadPaymentReceiptPdf(row: PaymentReceiptData) {
 
   drawSectionTitle(w, "Transaction details");
   const fxRows: [string, string][] = [];
+
   if (
     row.originalCurrencyCode &&
     row.originalAmount != null &&
@@ -572,7 +611,10 @@ export async function downloadPaymentReceiptPdf(row: PaymentReceiptData) {
     ["Processing status", statusLabel(row.status)],
     ...(row.status === "reversed"
       ? [
-          ["Reversed at", formatExactDateTime(row.reversedAt)] as [string, string],
+          ["Reversed at", formatExactDateTime(row.reversedAt)] as [
+            string,
+            string,
+          ],
           ["Reversed by", row.reversedByEmail || "—"] as [string, string],
           ["Reversal reason", row.reversalReason || "—"] as [string, string],
         ]
@@ -642,7 +684,10 @@ export async function downloadFeeAuditEntryPdf(entry: FeeAuditEntryData) {
       "Amount",
       `${entry.snapshot.currency} ${entry.snapshot.amount.toFixed(2)}`,
     ],
-    ["Classification", entry.snapshot.isMandatory ? "Mandatory fee" : "Optional fee"],
+    [
+      "Classification",
+      entry.snapshot.isMandatory ? "Mandatory fee" : "Optional fee",
+    ],
     {
       label: "Description",
       value: entry.snapshot.description || "—",
@@ -669,10 +714,7 @@ export async function downloadFeeAuditEntryPdf(entry: FeeAuditEntryData) {
       "Mandatory fee total (after)",
       `USD ${entry.mandatoryTotalAfter.toFixed(2)}`,
     ],
-    [
-      "Enrollments billing updated",
-      String(entry.enrollmentsBillingSynced),
-    ],
+    ["Enrollments billing updated", String(entry.enrollmentsBillingSynced)],
   ]);
 
   drawDisclaimer(
@@ -695,6 +737,7 @@ export async function downloadFeeAuditReportPdf(
     `Entries in report: ${entries.length}`,
     `Document issued: ${w.generatedAt}`,
   ];
+
   await drawBrandedHeader(w, "Fee audit trail register", meta);
 
   drawTable(
@@ -724,7 +767,10 @@ export async function downloadFeeAuditReportPdf(
     "Register of fee schedule amendments for Chitepo School of Ideology. Retain for audit, finance review, and regulatory reporting as required by institutional policy.",
   );
 
-  await savePdf(w, `Fee_audit_trail_${new Date().toISOString().slice(0, 10)}.pdf`);
+  await savePdf(
+    w,
+    `Fee_audit_trail_${new Date().toISOString().slice(0, 10)}.pdf`,
+  );
 }
 
 export async function downloadPaymentHistoryReportPdf(
@@ -739,6 +785,7 @@ export async function downloadPaymentHistoryReportPdf(
     `Confirmed paid (filtered): USD ${summary.totalPaidAmount.toFixed(2)}`,
     `Document issued: ${w.generatedAt}`,
   ];
+
   await drawBrandedHeader(w, "Payment history register", meta);
 
   drawTable(
@@ -772,7 +819,10 @@ export async function downloadPaymentHistoryReportPdf(
     "Payment history register generated from the institutional Paynow integration. Amounts and timestamps reflect system records at the time of export. Use individual payment receipts for payer-specific confirmation.",
   );
 
-  await savePdf(w, `Payment_history_${new Date().toISOString().slice(0, 10)}.pdf`);
+  await savePdf(
+    w,
+    `Payment_history_${new Date().toISOString().slice(0, 10)}.pdf`,
+  );
 }
 
 export type StudentStatementData = {
@@ -815,6 +865,7 @@ export type StudentStatementData = {
 export async function downloadStudentStatementPdf(data: StudentStatementData) {
   const w = await newPdfWriter();
   const base = data.financials.baseCurrencyCode ?? "USD";
+
   await drawBrandedHeader(w, "Student fee statement", [
     `Student: ${data.student.name} (${data.student.nationalId})`,
     `Document issued: ${w.generatedAt}`,
@@ -842,7 +893,10 @@ export async function downloadStudentStatementPdf(data: StudentStatementData) {
   drawKvTable(w, [
     ["Total billed", `${base} ${data.financials.totalBilled.toFixed(2)}`],
     ["Total confirmed paid", `${base} ${data.financials.totalPaid.toFixed(2)}`],
-    ["Outstanding balance due", `${base} ${data.financials.amountDue.toFixed(2)}`],
+    [
+      "Outstanding balance due",
+      `${base} ${data.financials.amountDue.toFixed(2)}`,
+    ],
   ]);
 
   drawSectionTitle(w, "Mandatory fee breakdown");
@@ -889,6 +943,7 @@ export async function downloadStudentStatementPdf(data: StudentStatementData) {
           p.status === "reversed" && p.reversalReason
             ? `${statusLabel(p.status)} — ${p.reversalReason}`
             : statusLabel(p.status);
+
         return [
           p.reference,
           formatPdfTableDateTime(p.payedAt || p.initiatedAt || p.createdAt),
@@ -906,7 +961,11 @@ export async function downloadStudentStatementPdf(data: StudentStatementData) {
   );
 
   const safeId = data.student.nationalId.replace(/[^\w.-]+/g, "_");
-  await savePdf(w, `Statement_${safeId}_${new Date().toISOString().slice(0, 10)}.pdf`);
+
+  await savePdf(
+    w,
+    `Statement_${safeId}_${new Date().toISOString().slice(0, 10)}.pdf`,
+  );
 }
 
 export type ArrearsReportRow = {
@@ -937,6 +996,7 @@ export async function downloadArrearsReportPdf(
     `Billed: USD ${summary.filteredBilled.toFixed(2)} · Paid: USD ${summary.filteredPaid.toFixed(2)} · Due: USD ${summary.filteredDue.toFixed(2)}`,
     `Document issued: ${w.generatedAt}`,
   ];
+
   await drawBrandedHeader(w, "Balances & arrears register", meta);
 
   drawTable(
@@ -966,7 +1026,10 @@ export async function downloadArrearsReportPdf(
     "Balances & arrears register generated from accepted and registered student accounts. Figures are shown in the institutional base currency (USD).",
   );
 
-  await savePdf(w, `Balances_arrears_${new Date().toISOString().slice(0, 10)}.pdf`);
+  await savePdf(
+    w,
+    `Balances_arrears_${new Date().toISOString().slice(0, 10)}.pdf`,
+  );
 }
 
 export type AuditLogReportRow = {
@@ -992,6 +1055,7 @@ export async function downloadAuditLogReportPdf(
     `Events in report: ${entries.length}`,
     `Document issued: ${w.generatedAt}`,
   ];
+
   await drawBrandedHeader(w, "System audit log register", meta);
 
   drawTable(
@@ -1007,6 +1071,7 @@ export async function downloadAuditLogReportPdf(
     entries.map((entry) => {
       const loc = [entry.city, entry.country].filter(Boolean).join(", ");
       const locLine = [loc, entry.ipAddress].filter(Boolean).join("\n") || "—";
+
       return [
         formatPdfTableDateTime(entry.createdAt),
         entry.actorLabel,

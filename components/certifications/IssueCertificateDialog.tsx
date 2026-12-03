@@ -64,6 +64,7 @@ function todayLocalDate() {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
+
   return `${y}-${m}-${d}`;
 }
 
@@ -98,6 +99,7 @@ export function IssueCertificateDialog({
       const distinctTitles = Array.from(
         new Set(recipients.map((r) => r.courseTitle?.trim()).filter(Boolean)),
       );
+
       if (distinctTitles.length === 1 && distinctTitles[0]) {
         setCourseName(distinctTitles[0]);
         setUseEnrolledCourse(true);
@@ -116,7 +118,9 @@ export function IssueCertificateDialog({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) onClose();
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, busy, onClose]);
 
@@ -140,8 +144,12 @@ export function IssueCertificateDialog({
     setError("");
 
     const resolvedPreviewCourseName = useEnrolledCourse
-      ? previewStudent.courseTitle?.trim() || courseName.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
-      : courseName.trim() || previewStudent.courseTitle?.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME";
+      ? previewStudent.courseTitle?.trim() ||
+        courseName.trim() ||
+        "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+      : courseName.trim() ||
+        previewStudent.courseTitle?.trim() ||
+        "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME";
 
     const payload = {
       ...(useEnrolledCourse
@@ -189,11 +197,13 @@ export function IssueCertificateDialog({
             ...payload,
           },
         );
+
         onIssued(res.data);
       }
       onClose();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setError(
         axiosErr.response?.data?.error ||
           "Could not issue certificate(s). Ensure student accounts are registered.",
@@ -209,19 +219,19 @@ export function IssueCertificateDialog({
       role="presentation"
     >
       <button
-        type="button"
         aria-label="Close issue certificate dialog"
         className="absolute inset-0 bg-slate-950/70 backdrop-blur-sm"
+        type="button"
         onClick={() => {
           if (!busy) onClose();
         }}
       />
 
       <div
+        aria-labelledby="issue-cert-dialog-title"
+        aria-modal="true"
         className="relative flex max-h-[95vh] w-[96vw] max-w-6xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="issue-cert-dialog-title"
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 bg-emerald-950 px-6 py-5 text-white">
           <div className="flex items-center gap-4">
@@ -233,26 +243,27 @@ export function IssueCertificateDialog({
                 Official Credential Issuance
               </p>
               <h2
-                id="issue-cert-dialog-title"
                 className="text-xl font-black tracking-tight sm:text-2xl"
+                id="issue-cert-dialog-title"
               >
                 {isBulk
                   ? `Issue Official Certificates (${recipients.length} Students)`
                   : `Issue Official Certificate — ${previewStudent.studentName}`}
               </h2>
               <p className="mt-0.5 text-xs text-emerald-200/80">
-                Review the recipient eligibility, certificate wording, and full A4 preview
-                before confirming. Issued certificates are permanently logged.
+                Review the recipient eligibility, certificate wording, and full
+                A4 preview before confirming. Issued certificates are
+                permanently logged.
               </p>
             </div>
           </div>
 
           <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="rounded-xl p-2 text-emerald-200 hover:bg-emerald-900 hover:text-white disabled:opacity-50"
             aria-label="Close"
+            className="rounded-xl p-2 text-emerald-200 hover:bg-emerald-900 hover:text-white disabled:opacity-50"
+            disabled={busy}
+            type="button"
+            onClick={onClose}
           >
             <X size={24} />
           </button>
@@ -265,27 +276,33 @@ export function IssueCertificateDialog({
               {(owingCount > 0 || noAccountCount > 0 || zeroQuizCount > 0) && (
                 <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
                   <p className="flex items-center gap-2 font-bold text-amber-900">
-                    <AlertTriangle size={16} className="shrink-0 text-amber-600" />
+                    <AlertTriangle
+                      className="shrink-0 text-amber-600"
+                      size={16}
+                    />
                     Eligibility checks to review
                   </p>
                   <ul className="mt-2 list-disc space-y-1 pl-5">
                     {noAccountCount > 0 && (
                       <li>
                         <strong>{noAccountCount}</strong> student
-                        {noAccountCount === 1 ? "" : "s"} without a registered student
-                        account (issuance will fail for unregistered accounts).
+                        {noAccountCount === 1 ? "" : "s"} without a registered
+                        student account (issuance will fail for unregistered
+                        accounts).
                       </li>
                     )}
                     {owingCount > 0 && (
                       <li>
                         <strong>{owingCount}</strong> student
-                        {owingCount === 1 ? "" : "s"} still have an outstanding fee balance.
+                        {owingCount === 1 ? "" : "s"} still have an outstanding
+                        fee balance.
                       </li>
                     )}
                     {zeroQuizCount > 0 && (
                       <li>
                         <strong>{zeroQuizCount}</strong> student
-                        {zeroQuizCount === 1 ? "" : "s"} have 0 completed quizzes.
+                        {zeroQuizCount === 1 ? "" : "s"} have 0 completed
+                        quizzes.
                       </li>
                     )}
                   </ul>
@@ -315,14 +332,16 @@ export function IssueCertificateDialog({
                       }`}
                     >
                       <button
+                        className="min-w-0 flex-1 text-left focus:outline-none"
                         type="button"
                         onClick={() => setPreviewIdx(idx)}
-                        className="min-w-0 flex-1 text-left focus:outline-none"
                       >
                         <p className="truncate text-sm font-bold text-slate-900">
                           {r.studentName}
                         </p>
-                        <p className="font-mono text-slate-500">{r.nationalId}</p>
+                        <p className="font-mono text-slate-500">
+                          {r.nationalId}
+                        </p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {r.courseTitle && (
                             <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
@@ -349,7 +368,8 @@ export function IssueCertificateDialog({
                           )}
                           {r.averageScore !== undefined && (
                             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                              Quiz: {r.averageScore}% ({r.completedQuizzes ?? 0})
+                              Quiz: {r.averageScore}% ({r.completedQuizzes ?? 0}
+                              )
                             </span>
                           )}
                           {r.attendanceRate !== undefined && (
@@ -361,10 +381,10 @@ export function IssueCertificateDialog({
                       </button>
                       {isBulk && onRemoveRecipient && (
                         <button
-                          type="button"
-                          onClick={() => onRemoveRecipient(r.enrollmentId)}
                           className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                           title="Remove from list"
+                          type="button"
+                          onClick={() => onRemoveRecipient(r.enrollmentId)}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -381,29 +401,32 @@ export function IssueCertificateDialog({
 
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                   <input
-                    type="checkbox"
                     checked={useEnrolledCourse}
-                    onChange={(e) => setUseEnrolledCourse(e.target.checked)}
                     className="h-4 w-4 accent-primary"
+                    type="checkbox"
+                    onChange={(e) => setUseEnrolledCourse(e.target.checked)}
                   />
                   Use each student&apos;s enrolled Course Name automatically
                 </label>
 
                 <label className="block text-xs">
                   <span className="mb-1 block font-bold text-slate-600">
-                    Course / Programme title {useEnrolledCourse ? "(preview / override)" : ""}
+                    Course / Programme title{" "}
+                    {useEnrolledCourse ? "(preview / override)" : ""}
                   </span>
                   <input
-                    type="text"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
                     disabled={useEnrolledCourse}
+                    placeholder="Enter course title for certificate"
+                    type="text"
                     value={
                       useEnrolledCourse
-                        ? previewStudent.courseTitle || courseName || "Student's Enrolled Course"
+                        ? previewStudent.courseTitle ||
+                          courseName ||
+                          "Student's Enrolled Course"
                         : courseName
                     }
                     onChange={(e) => setCourseName(e.target.value)}
-                    placeholder="Enter course title for certificate"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
                   />
                 </label>
 
@@ -413,9 +436,9 @@ export function IssueCertificateDialog({
                       Certificate type
                     </span>
                     <select
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold outline-none focus:border-primary focus:bg-white"
                       value={certificateType}
                       onChange={(e) => setCertificateType(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold outline-none focus:border-primary focus:bg-white"
                     >
                       <option value="ATTENDANCE">ATTENDANCE</option>
                       <option value="COMPLETION">COMPLETION</option>
@@ -429,10 +452,10 @@ export function IssueCertificateDialog({
                       Issue date
                     </span>
                     <input
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                       type="date"
                       value={issueDate}
                       onChange={(e) => setIssueDate(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white"
                     />
                   </label>
                 </div>
@@ -442,10 +465,10 @@ export function IssueCertificateDialog({
                     Held at / Venue
                   </span>
                   <input
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                     type="text"
                     value={heldAt}
                     onChange={(e) => setHeldAt(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
               </section>
@@ -469,11 +492,11 @@ export function IssueCertificateDialog({
                 {isBulk && (
                   <div className="flex items-center gap-1.5">
                     <button
-                      type="button"
-                      disabled={safeIdx <= 0}
-                      onClick={() => setPreviewIdx((i) => Math.max(0, i - 1))}
-                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                       aria-label="Previous recipient"
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                      disabled={safeIdx <= 0}
+                      type="button"
+                      onClick={() => setPreviewIdx((i) => Math.max(0, i - 1))}
                     >
                       <ChevronLeft size={16} />
                     </button>
@@ -481,13 +504,15 @@ export function IssueCertificateDialog({
                       {safeIdx + 1} / {recipients.length}
                     </span>
                     <button
-                      type="button"
-                      disabled={safeIdx >= recipients.length - 1}
-                      onClick={() =>
-                        setPreviewIdx((i) => Math.min(recipients.length - 1, i + 1))
-                      }
-                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
                       aria-label="Next recipient"
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                      disabled={safeIdx >= recipients.length - 1}
+                      type="button"
+                      onClick={() =>
+                        setPreviewIdx((i) =>
+                          Math.min(recipients.length - 1, i + 1),
+                        )
+                      }
                     >
                       <ChevronRight size={16} />
                     </button>
@@ -498,19 +523,23 @@ export function IssueCertificateDialog({
               <div className="rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-4">
                 <CertificateA4Preview
                   certificateId="CERT-PREVIEW"
+                  certificateType={certificateType.trim() || "ATTENDANCE"}
+                  courseName={
+                    useEnrolledCourse
+                      ? previewStudent.courseTitle?.trim() ||
+                        courseName.trim() ||
+                        "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+                      : courseName.trim() ||
+                        previewStudent.courseTitle?.trim() ||
+                        "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+                  }
+                  heldAt={heldAt.trim() || "Harare Campus"}
                   issueDate={
                     issueDate
                       ? new Date(`${issueDate}T12:00:00`).toISOString()
                       : new Date().toISOString()
                   }
                   studentName={previewStudent.studentName}
-                  courseName={
-                    useEnrolledCourse
-                      ? previewStudent.courseTitle?.trim() || courseName.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
-                      : courseName.trim() || previewStudent.courseTitle?.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
-                  }
-                  certificateType={certificateType.trim() || "ATTENDANCE"}
-                  heldAt={heldAt.trim() || "Harare Campus"}
                   templateId="issue-dialog-a4-preview"
                 />
               </div>
@@ -527,32 +556,32 @@ export function IssueCertificateDialog({
         <div className="flex shrink-0 flex-col gap-4 border-t border-slate-200 bg-slate-50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <label className="flex cursor-pointer items-start gap-3 text-sm text-slate-700">
             <input
-              type="checkbox"
               checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
               className="mt-0.5 h-5 w-5 shrink-0 rounded accent-primary"
+              type="checkbox"
+              onChange={(e) => setConfirmed(e.target.checked)}
             />
             <span>
-              <strong className="text-slate-900">Confirm issuance:</strong> I have
-              verified the recipient{isBulk ? "s" : ""}, spelling, and certificate
-              details above.
+              <strong className="text-slate-900">Confirm issuance:</strong> I
+              have verified the recipient{isBulk ? "s" : ""}, spelling, and
+              certificate details above.
             </span>
           </label>
 
           <div className="flex shrink-0 items-center justify-end gap-3">
             <button
-              type="button"
-              disabled={busy}
-              onClick={onClose}
               className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              disabled={busy}
+              type="button"
+              onClick={onClose}
             >
               Cancel
             </button>
             <button
-              type="button"
-              disabled={!confirmed || busy}
-              onClick={() => void handleConfirmIssue()}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-primary/20 hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!confirmed || busy}
+              type="button"
+              onClick={() => void handleConfirmIssue()}
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

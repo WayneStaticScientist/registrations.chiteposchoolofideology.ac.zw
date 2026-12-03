@@ -8,6 +8,7 @@ export async function downloadCertificatePdf(options: {
   await new Promise((resolve) => setTimeout(resolve, renderDelayMs));
 
   const element = document.getElementById(templateId);
+
   if (!element) {
     throw new Error("Could not render certificate.");
   }
@@ -30,6 +31,7 @@ export async function downloadCertificatePdf(options: {
   });
   const pageW = pdf.internal.pageSize.getWidth();
   const pageH = pdf.internal.pageSize.getHeight();
+
   pdf.addImage(dataUrl, "PNG", 0, 0, pageW, pageH);
   pdf.save(fileName);
 }
@@ -40,6 +42,7 @@ export async function downloadBulkCertificatesPdf(options: {
   renderDelayMs?: number;
 }): Promise<void> {
   const { templateIds, fileName, renderDelayMs = 450 } = options;
+
   if (templateIds.length === 0) return;
 
   await new Promise((resolve) => setTimeout(resolve, renderDelayMs));
@@ -55,8 +58,10 @@ export async function downloadBulkCertificatesPdf(options: {
   const pageH = pdf.internal.pageSize.getHeight();
 
   let added = 0;
+
   for (const id of templateIds) {
     const element = document.getElementById(id);
+
     if (!element) continue;
     const dataUrl = await toPng(element, {
       width: 1123,
@@ -66,6 +71,7 @@ export async function downloadBulkCertificatesPdf(options: {
       backgroundColor: "#ffffff",
       cacheBust: true,
     });
+
     if (added > 0) {
       pdf.addPage("a4", "landscape");
     }

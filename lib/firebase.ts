@@ -1,5 +1,8 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAnalytics, isSupported as isAnalyticsSupported } from "firebase/analytics";
+import {
+  getAnalytics,
+  isSupported as isAnalyticsSupported,
+} from "firebase/analytics";
 import {
   getMessaging,
   getToken,
@@ -29,7 +32,9 @@ export async function initFirebaseAnalytics() {
   if (typeof window === "undefined") return null;
   try {
     const supported = await isAnalyticsSupported();
+
     if (!supported) return null;
+
     return getAnalytics(getFirebaseApp());
   } catch {
     return null;
@@ -39,7 +44,10 @@ export async function initFirebaseAnalytics() {
 export async function registerFcmPushToken(
   saveToken: (token: string) => Promise<unknown>,
   options?: { promptPermission?: boolean },
-): Promise<{ status: "granted" | "denied" | "default" | "unsupported"; token?: string }> {
+): Promise<{
+  status: "granted" | "denied" | "default" | "unsupported";
+  token?: string;
+}> {
   if (
     typeof window === "undefined" ||
     !("Notification" in window) ||
@@ -50,9 +58,11 @@ export async function registerFcmPushToken(
 
   try {
     const supported = await isMessagingSupported();
+
     if (!supported) return { status: "unsupported" };
 
     let permission = Notification.permission;
+
     if (permission === "default" && options?.promptPermission) {
       permission = await Notification.requestPermission();
     }
@@ -72,11 +82,14 @@ export async function registerFcmPushToken(
 
     if (token) {
       await saveToken(token);
+
       return { status: "granted", token };
     }
+
     return { status: "granted" };
   } catch (err) {
     console.warn("[FCM] Token registration skipped:", err);
+
     return { status: Notification.permission };
   }
 }
@@ -87,8 +100,10 @@ export async function listenForegroundFcmMessages(
   if (typeof window === "undefined") return () => {};
   try {
     const supported = await isMessagingSupported();
+
     if (!supported) return () => {};
     const messaging = getMessaging(getFirebaseApp());
+
     return onMessage(messaging, onPayload);
   } catch {
     return () => {};

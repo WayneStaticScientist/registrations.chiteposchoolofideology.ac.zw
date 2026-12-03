@@ -40,11 +40,13 @@ const App = () => {
 
   const handleInputChange = (e: any) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleFileChange = (e: any, field: any) => {
     const file = e.target.files[0];
+
     if (file) {
       setFormData((prev) => ({ ...prev, [field]: file.name }));
     }
@@ -65,7 +67,7 @@ const App = () => {
 
   const StepIndicator = () => (
     <div className="flex justify-between mb-8 max-w-md mx-auto relative">
-      <div className="absolute top-1/2 left-0 w-full h-0.5 bg-zinc-200 -translate-y-1/2 z-0"></div>
+      <div className="absolute top-1/2 left-0 w-full h-0.5 bg-zinc-200 -translate-y-1/2 z-0" />
       {[1, 2, 3, 4].map((i) => (
         <div
           key={i}
@@ -99,8 +101,8 @@ const App = () => {
             . Your application at Chitepo School of Ideology is being processed.
           </p>
           <button
-            onClick={() => window.location.reload()}
             className="w-full bg-zinc-900 text-white py-4 rounded-xl font-bold hover:bg-zinc-800 transition-colors"
+            onClick={() => window.location.reload()}
           >
             Return Home
           </button>
@@ -117,10 +119,10 @@ const App = () => {
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-white font-black text-xl shadow-lg ">
               <Image
+                alt={"logo"}
+                height={30}
                 src={"/apple-touch-icon.png"}
                 width={30}
-                height={30}
-                alt={"logo"}
               />
             </div>
             <div>
@@ -133,7 +135,7 @@ const App = () => {
             </div>
           </div>
           <div className="px-4 py-1.5 bg-zinc-100 rounded-full text-sm font-medium text-zinc-600 flex items-center gap-2">
-            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+            <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
             Enrollment Open: #DecolonizingTheMind
           </div>
         </div>
@@ -156,11 +158,11 @@ const App = () => {
         </div>
 
         <div className="bg-white rounded-[2rem] shadow-xl shadow-zinc-200/50 p-6 md:p-10 border border-zinc-100 relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500"></div>
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500" />
 
           <StepIndicator />
 
-          <form onSubmit={handleSubmit} className="space-y-8">
+          <form className="space-y-8" onSubmit={handleSubmit}>
             {/* STEP 1: Personal Details */}
             {step === 1 && (
               <div className="animate-in fade-in slide-in-from-right-4 duration-500">
@@ -174,13 +176,13 @@ const App = () => {
                       Full Name
                     </label>
                     <input
-                      type="text"
                       required
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       name="fullName"
+                      placeholder="e.g. John Doe"
+                      type="text"
                       value={formData.fullName}
                       onChange={handleInputChange}
-                      placeholder="e.g. John Doe"
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                     />
                   </div>
                   <div className="space-y-2">
@@ -188,13 +190,13 @@ const App = () => {
                       ID Number
                     </label>
                     <input
-                      type="text"
                       required
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       name="idNumber"
+                      placeholder="XX-XXXXXX X XX"
+                      type="text"
                       value={formData.idNumber}
                       onChange={handleInputChange}
-                      placeholder="XX-XXXXXX X XX"
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                     />
                   </div>
                   <div className="space-y-2">
@@ -207,12 +209,12 @@ const App = () => {
                         size={18}
                       />
                       <input
-                        type="date"
                         required
+                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                         name="dob"
+                        type="date"
                         value={formData.dob}
                         onChange={handleInputChange}
-                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -221,10 +223,10 @@ const App = () => {
                       Gender
                     </label>
                     <select
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all appearance-none"
                       name="gender"
                       value={formData.gender}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all appearance-none"
                     >
                       <option value="">Select Gender</option>
                       <option value="male">Male</option>
@@ -254,13 +256,13 @@ const App = () => {
                         size={18}
                       />
                       <input
-                        type="email"
                         required
+                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                         name="email"
+                        placeholder="john@example.com"
+                        type="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder="john@example.com"
-                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -274,13 +276,13 @@ const App = () => {
                         size={18}
                       />
                       <input
-                        type="tel"
                         required
+                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                         name="phoneNumber"
+                        placeholder="+263..."
+                        type="tel"
                         value={formData.phoneNumber}
                         onChange={handleInputChange}
-                        placeholder="+263..."
-                        className="w-full pl-12 pr-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       />
                     </div>
                   </div>
@@ -289,12 +291,12 @@ const App = () => {
                       Nationality
                     </label>
                     <input
-                      type="text"
                       required
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       name="nationality"
+                      type="text"
                       value={formData.nationality}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                     />
                   </div>
                   <div className="space-y-2">
@@ -302,12 +304,12 @@ const App = () => {
                       Country
                     </label>
                     <input
-                      type="text"
                       required
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       name="country"
+                      type="text"
                       value={formData.country}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                     />
                   </div>
                   <div className="md:col-span-2 space-y-2">
@@ -315,12 +317,12 @@ const App = () => {
                       <MapPin size={16} /> Home Address
                     </label>
                     <textarea
+                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                       name="homeAddress"
                       rows={2}
                       value={formData.homeAddress}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
-                    ></textarea>
+                    />
                   </div>
                 </div>
               </div>
@@ -348,9 +350,9 @@ const App = () => {
                       </label>
                       <div className="relative border-2 border-dashed border-zinc-200 group-hover:border-emerald-300 rounded-2xl p-6 transition-colors flex flex-col items-center justify-center bg-zinc-50/50">
                         <input
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                           type="file"
                           onChange={(e) => handleFileChange(e, doc.field)}
-                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                         />
                         <Upload className="text-zinc-400 mb-2" size={24} />
                         <p className="text-sm text-zinc-500">
@@ -416,9 +418,9 @@ const App = () => {
             <div className="flex justify-between pt-6">
               {step > 1 && (
                 <button
+                  className="px-6 py-3 border border-zinc-200 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-50 transition-colors"
                   type="button"
                   onClick={prevStep}
-                  className="px-6 py-3 border border-zinc-200 rounded-xl font-bold flex items-center gap-2 hover:bg-zinc-50 transition-colors"
                 >
                   <ChevronLeft size={20} /> Back
                 </button>
@@ -427,17 +429,17 @@ const App = () => {
               <div className="ml-auto">
                 {step < 4 ? (
                   <button
+                    className="px-8 py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
                     type="button"
                     onClick={nextStep}
-                    className="px-8 py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
                   >
                     Continue <ChevronRight size={20} />
                   </button>
                 ) : (
                   <button
-                    type="submit"
-                    disabled={isSubmitting}
                     className={`px-10 py-3 bg-zinc-900 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-black transition-all shadow-xl ${isSubmitting ? "opacity-70 cursor-not-allowed" : ""}`}
+                    disabled={isSubmitting}
+                    type="submit"
                   >
                     {isSubmitting ? "Processing..." : "Submit Application"}
                     {!isSubmitting && <ArrowRight size={20} />}
@@ -455,10 +457,10 @@ const App = () => {
             to Intellectual Liberation.
           </p>
           <div className="flex justify-center gap-4 mt-2">
-            <a href="#" className="hover:text-emerald-600 transition-colors">
+            <a className="hover:text-emerald-600 transition-colors" href="#">
               Privacy Policy
             </a>
-            <a href="#" className="hover:text-emerald-600 transition-colors">
+            <a className="hover:text-emerald-600 transition-colors" href="#">
               Terms of Service
             </a>
           </div>

@@ -20,8 +20,10 @@ export const ADMIN_RECORD_PAYMENT_METHODS: {
 
 export function formatPaymentMethodLabel(method?: string) {
   const found = ADMIN_RECORD_PAYMENT_METHODS.find((m) => m.value === method);
+
   if (found) return found.label;
   if (method === "paynow") return "Paynow (web)";
+
   return method ? method.replace(/_/g, " ") : "—";
 }
 
@@ -29,5 +31,6 @@ export function formatPaymentChannelLabel(channel?: string) {
   if (channel === "student") return "Student portal";
   if (channel === "registration") return "Registration portal";
   if (channel === "admin") return "Registrar (manual)";
+
   return "—";
 }

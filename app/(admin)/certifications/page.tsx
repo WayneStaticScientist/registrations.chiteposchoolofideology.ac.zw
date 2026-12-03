@@ -103,11 +103,13 @@ export default function CertificationsPage() {
   // Bulk issuance workspace state
   const [mode, setMode] = useState<IssueMode>("search");
   const [courseFilter, setCourseFilter] = useState("");
-  const [availableCourses, setAvailableCourses] = useState<Array<{ _id: string; code: string; title: string }>>([]);
+  const [availableCourses, setAvailableCourses] = useState<
+    Array<{ _id: string; code: string; title: string }>
+  >([]);
   const [candidateSearch, setCandidateSearch] = useState("");
-  const [stageFilter, setStageFilter] = useState<"registered" | "accepted_or_registered">(
-    "registered",
-  );
+  const [stageFilter, setStageFilter] = useState<
+    "registered" | "accepted_or_registered"
+  >("registered");
   const [feesSettledOnly, setFeesSettledOnly] = useState(true);
   const [excludeCertified, setExcludeCertified] = useState(true);
   const [minScore, setMinScore] = useState("");
@@ -122,7 +124,9 @@ export default function CertificationsPage() {
   // Queued certification list & big dialog
   const [queue, setQueue] = useState<CertificateRecipient[]>([]);
   const [issueDialogOpen, setIssueDialogOpen] = useState(false);
-  const [issueResult, setIssueResult] = useState<BulkIssueResponse | null>(null);
+  const [issueResult, setIssueResult] = useState<BulkIssueResponse | null>(
+    null,
+  );
 
   const loadIssued = useCallback(async () => {
     setLoading(true);
@@ -131,6 +135,7 @@ export default function CertificationsPage() {
         "/users/admin/certificates",
         { params: { q: issuedSearch.trim() || undefined, limit: 300 } },
       );
+
       setRows(res.data.data ?? []);
       setTotal(res.data.total ?? 0);
       setError("");
@@ -154,6 +159,7 @@ export default function CertificationsPage() {
   const fetchCandidates = useCallback(
     async (overrideMode?: IssueMode) => {
       const activeMode = overrideMode ?? mode;
+
       setLoadingCandidates(true);
       try {
         const params =
@@ -208,7 +214,6 @@ export default function CertificationsPage() {
   // Load initial uncertified candidates on mount so search tab is immediately populated
   useEffect(() => {
     void fetchCandidates("search");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const queueIds = useMemo(
@@ -225,12 +230,15 @@ export default function CertificationsPage() {
     const eligible = candidates.filter(
       (c) => !c.isCertified && c.hasStudentAccount && !queueIds.has(c._id),
     );
+
     if (eligible.length === 0) return;
     setQueue((prev) => [...prev, ...eligible.map(toRecipient)]);
   };
 
   const removeFromQueue = (enrollmentId: string) => {
-    setQueue((prev) => prev.filter((item) => item.enrollmentId !== enrollmentId));
+    setQueue((prev) =>
+      prev.filter((item) => item.enrollmentId !== enrollmentId),
+    );
   };
 
   const toggleCertSelection = (id: string) => {
@@ -286,6 +294,7 @@ export default function CertificationsPage() {
           en?.firstName || en?.lastName
             ? `${en?.firstName ?? ""} ${en?.lastName ?? ""}`.trim()
             : "Student";
+
         return [
           row.certificateId,
           name,
@@ -315,8 +324,9 @@ export default function CertificationsPage() {
           Certifications
         </h1>
         <p className="mt-2 text-sm text-slate-500">
-          Search students to add to an issuance list, filter by completion rules, review in
-          a full A4 confirmation dialog, and download or batch-print A4 certificates.
+          Search students to add to an issuance list, filter by completion
+          rules, review in a full A4 confirmation dialog, and download or
+          batch-print A4 certificates.
         </p>
       </div>
 
@@ -324,10 +334,14 @@ export default function CertificationsPage() {
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-600" size={20} />
+              <CheckCircle2
+                className="mt-0.5 shrink-0 text-emerald-600"
+                size={20}
+              />
               <div>
                 <p className="font-bold">
-                  Certification batch complete: {issueResult.summary.issuedCount} issued
+                  Certification batch complete:{" "}
+                  {issueResult.summary.issuedCount} issued
                   {issueResult.summary.skippedCount > 0
                     ? `, ${issueResult.summary.skippedCount} skipped`
                     : ""}
@@ -339,7 +353,9 @@ export default function CertificationsPage() {
                   <p className="mt-1 text-xs text-emerald-800">
                     Issued IDs:{" "}
                     <span className="font-mono">
-                      {issueResult.issued.map((i) => i.certificateId).join(", ")}
+                      {issueResult.issued
+                        .map((i) => i.certificateId)
+                        .join(", ")}
                     </span>
                   </p>
                 )}
@@ -355,10 +371,10 @@ export default function CertificationsPage() {
               </div>
             </div>
             <button
+              aria-label="Dismiss"
+              className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
               type="button"
               onClick={() => setIssueResult(null)}
-              className="rounded-lg p-1 text-emerald-700 hover:bg-emerald-100"
-              aria-label="Dismiss"
             >
               <X size={16} />
             </button>
@@ -374,32 +390,32 @@ export default function CertificationsPage() {
               Offer &amp; bulk-issue certificates
             </h2>
             <p className="text-xs text-slate-500">
-              Build a certification list by searching students or applying eligibility
-              conditions.
+              Build a certification list by searching students or applying
+              eligibility conditions.
             </p>
           </div>
 
           <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
-              type="button"
-              onClick={() => setMode("search")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
                 mode === "search"
                   ? "bg-white text-primary shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
+              type="button"
+              onClick={() => setMode("search")}
             >
               <Search size={14} />
               Search &amp; Add to List
             </button>
             <button
-              type="button"
-              onClick={() => setMode("condition")}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
                 mode === "condition"
                   ? "bg-white text-primary shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
+              type="button"
+              onClick={() => setMode("condition")}
             >
               <Filter size={14} />
               Use a Condition
@@ -409,11 +425,11 @@ export default function CertificationsPage() {
 
         {mode === "search" ? (
           <form
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
             onSubmit={(e) => {
               e.preventDefault();
               void fetchCandidates("search");
             }}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
           >
             <div className="relative min-w-[240px] flex-1">
               <Search
@@ -421,18 +437,18 @@ export default function CertificationsPage() {
                 size={18}
               />
               <input
-                type="search"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="Search student by name, National ID, email, or phone…"
+                type="search"
                 value={candidateSearch}
                 onChange={(e) => setCandidateSearch(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
             {availableCourses.length > 0 && (
               <select
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
                 value={courseFilter}
                 onChange={(e) => setCourseFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               >
                 <option value="">All courses</option>
                 {availableCourses.map((c) => (
@@ -444,28 +460,28 @@ export default function CertificationsPage() {
             )}
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
               <input
-                type="checkbox"
                 checked={excludeCertified}
-                onChange={(e) => setExcludeCertified(e.target.checked)}
                 className="h-4 w-4 accent-primary"
+                type="checkbox"
+                onChange={(e) => setExcludeCertified(e.target.checked)}
               />
               Hide already certified
             </label>
             <button
-              type="submit"
-              disabled={loadingCandidates}
               className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-50"
+              disabled={loadingCandidates}
+              type="submit"
             >
               {loadingCandidates ? "Searching…" : "Search students"}
             </button>
           </form>
         ) : (
           <form
+            className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-4"
             onSubmit={(e) => {
               e.preventDefault();
               void fetchCandidates("condition");
             }}
-            className="space-y-4 rounded-2xl border border-primary/20 bg-primary/5 p-4"
           >
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block text-xs">
@@ -473,13 +489,13 @@ export default function CertificationsPage() {
                   Enrollment stage
                 </span>
                 <select
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   value={stageFilter}
                   onChange={(e) =>
                     setStageFilter(
                       e.target.value as "registered" | "accepted_or_registered",
                     )
                   }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 >
                   <option value="registered">Registered students only</option>
                   <option value="accepted_or_registered">
@@ -493,13 +509,13 @@ export default function CertificationsPage() {
                   Min average quiz score (%)
                 </span>
                 <input
-                  type="number"
-                  min={0}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   max={100}
+                  min={0}
                   placeholder="e.g. 50"
+                  type="number"
                   value={minScore}
                   onChange={(e) => setMinScore(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 />
               </label>
 
@@ -508,12 +524,12 @@ export default function CertificationsPage() {
                   Min completed quizzes
                 </span>
                 <input
-                  type="number"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   min={0}
                   placeholder="e.g. 1"
+                  type="number"
                   value={minQuizzes}
                   onChange={(e) => setMinQuizzes(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 />
               </label>
 
@@ -522,17 +538,17 @@ export default function CertificationsPage() {
                   Min live attendance (%)
                 </span>
                 <input
-                  type="number"
-                  min={0}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   max={100}
+                  min={0}
                   placeholder={
                     completedLiveSessions > 0
                       ? `e.g. 50 (${completedLiveSessions} sessions)`
                       : "e.g. 50"
                   }
+                  type="number"
                   value={minAttendance}
                   onChange={(e) => setMinAttendance(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                 />
               </label>
             </div>
@@ -541,28 +557,28 @@ export default function CertificationsPage() {
               <div className="flex flex-wrap gap-4">
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                   <input
-                    type="checkbox"
                     checked={feesSettledOnly}
-                    onChange={(e) => setFeesSettledOnly(e.target.checked)}
                     className="h-4 w-4 accent-primary"
+                    type="checkbox"
+                    onChange={(e) => setFeesSettledOnly(e.target.checked)}
                   />
                   Fees settled only ($0 due)
                 </label>
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                   <input
-                    type="checkbox"
                     checked={excludeCertified}
-                    onChange={(e) => setExcludeCertified(e.target.checked)}
                     className="h-4 w-4 accent-primary"
+                    type="checkbox"
+                    onChange={(e) => setExcludeCertified(e.target.checked)}
                   />
                   Exclude already certified
                 </label>
               </div>
 
               <button
-                type="submit"
-                disabled={loadingCandidates}
                 className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+                disabled={loadingCandidates}
+                type="submit"
               >
                 {loadingCandidates ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -579,7 +595,7 @@ export default function CertificationsPage() {
         <div className="flex flex-col gap-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-sm font-bold text-emerald-950">
-              <Users size={18} className="text-emerald-700" />
+              <Users className="text-emerald-700" size={18} />
               <span>
                 Certification list:{" "}
                 <span className="text-primary">{queue.length}</span> student
@@ -588,8 +604,9 @@ export default function CertificationsPage() {
             </div>
             {queue.length === 0 ? (
               <p className="mt-1 text-xs text-emerald-800/80">
-                Use &ldquo;+ Add to list&rdquo; on students below, or click &ldquo;Add all
-                eligible&rdquo; after running a condition or search.
+                Use &ldquo;+ Add to list&rdquo; on students below, or click
+                &ldquo;Add all eligible&rdquo; after running a condition or
+                search.
               </p>
             ) : (
               <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -603,10 +620,10 @@ export default function CertificationsPage() {
                       {item.nationalId}
                     </span>
                     <button
+                      aria-label={`Remove ${item.studentName}`}
+                      className="rounded-full p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
                       type="button"
                       onClick={() => removeFromQueue(item.enrollmentId)}
-                      className="rounded-full p-0.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                      aria-label={`Remove ${item.studentName}`}
                     >
                       <X size={12} />
                     </button>
@@ -619,19 +636,19 @@ export default function CertificationsPage() {
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {queue.length > 0 && (
               <button
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 type="button"
                 onClick={() => setQueue([])}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
                 <Trash2 size={14} />
                 Clear list
               </button>
             )}
             <button
-              type="button"
-              disabled={queue.length === 0}
-              onClick={() => setIssueDialogOpen(true)}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={queue.length === 0}
+              type="button"
+              onClick={() => setIssueDialogOpen(true)}
             >
               <Award size={18} />
               Review &amp; Issue ({queue.length})
@@ -649,9 +666,9 @@ export default function CertificationsPage() {
             </p>
             {eligibleVisibleCount > 0 && (
               <button
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-white px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                 type="button"
                 onClick={addAllEligibleToQueue}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-white px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
               >
                 <UserCheck size={14} />
                 Add all {eligibleVisibleCount} eligible to list
@@ -665,7 +682,8 @@ export default function CertificationsPage() {
             </div>
           ) : candidates.length === 0 ? (
             <p className="p-8 text-center text-sm text-slate-500">
-              No matching students found. Try adjusting your search or condition criteria.
+              No matching students found. Try adjusting your search or condition
+              criteria.
             </p>
           ) : (
             <div className="max-h-96 overflow-auto">
@@ -683,6 +701,7 @@ export default function CertificationsPage() {
                 <tbody className="divide-y divide-slate-100 bg-white">
                   {candidates.map((c) => {
                     const inQueue = queueIds.has(c._id);
+
                     return (
                       <tr key={c._id} className="hover:bg-slate-50/80">
                         <td className="px-4 py-3">
@@ -718,11 +737,15 @@ export default function CertificationsPage() {
                                 : "bg-amber-100 text-amber-800"
                             }`}
                           >
-                            {c.feesSettled ? "Settled" : `Due $${c.amountDue.toFixed(2)}`}
+                            {c.feesSettled
+                              ? "Settled"
+                              : `Due $${c.amountDue.toFixed(2)}`}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-700">
-                          <span className="font-semibold">{c.averageScore}%</span>{" "}
+                          <span className="font-semibold">
+                            {c.averageScore}%
+                          </span>{" "}
                           <span className="text-slate-400">
                             ({c.completedQuizzes} quiz
                             {c.completedQuizzes === 1 ? "" : "zes"})
@@ -738,23 +761,23 @@ export default function CertificationsPage() {
                             </span>
                           ) : inQueue ? (
                             <button
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
                               type="button"
                               onClick={() => removeFromQueue(c._id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200"
                             >
                               Added (Remove)
                             </button>
                           ) : (
                             <button
-                              type="button"
+                              className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                               disabled={!c.hasStudentAccount}
-                              onClick={() => addToQueue(c)}
                               title={
                                 c.hasStudentAccount
                                   ? "Add student to certification list"
                                   : "Student must complete registration before certification"
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              type="button"
+                              onClick={() => addToQueue(c)}
                             >
                               <Plus size={14} />
                               Add to list
@@ -782,31 +805,31 @@ export default function CertificationsPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <form
+              className="relative"
               onSubmit={(e) => {
                 e.preventDefault();
                 setIssuedSearch(issuedSearchInput);
               }}
-              className="relative"
             >
               <Search
                 className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 size={15}
               />
               <input
-                type="search"
+                className="w-56 rounded-xl border border-slate-200 py-1.5 pl-9 pr-3 text-xs outline-none focus:ring-2 focus:ring-primary/30"
                 placeholder="Filter issued…"
+                type="search"
                 value={issuedSearchInput}
                 onChange={(e) => setIssuedSearchInput(e.target.value)}
-                className="w-56 rounded-xl border border-slate-200 py-1.5 pl-9 pr-3 text-xs outline-none focus:ring-2 focus:ring-primary/30"
               />
             </form>
 
             {selectedCertIds.length > 0 && (
               <button
-                type="button"
-                disabled={bulkDownloading}
-                onClick={() => void handleBulkPdfDownload()}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+                disabled={bulkDownloading}
+                type="button"
+                onClick={() => void handleBulkPdfDownload()}
               >
                 {bulkDownloading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -819,10 +842,10 @@ export default function CertificationsPage() {
             )}
 
             <button
-              type="button"
-              disabled={rows.length === 0}
-              onClick={handleExportCsv}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              disabled={rows.length === 0}
+              type="button"
+              onClick={handleExportCsv}
             >
               <FileSpreadsheet size={14} />
               Export CSV
@@ -847,11 +870,14 @@ export default function CertificationsPage() {
                 <tr>
                   <th className="w-10 px-4 py-3">
                     <input
-                      type="checkbox"
-                      checked={rows.length > 0 && selectedCertIds.length === rows.length}
-                      onChange={toggleAllCerts}
                       aria-label="Select all certificates"
+                      checked={
+                        rows.length > 0 &&
+                        selectedCertIds.length === rows.length
+                      }
                       className="h-4 w-4 accent-primary"
+                      type="checkbox"
+                      onChange={toggleAllCerts}
                     />
                   </th>
                   <th className="px-4 py-3">Certificate ID</th>
@@ -870,21 +896,24 @@ export default function CertificationsPage() {
                       ? `${en?.firstName ?? ""} ${en?.lastName ?? ""}`.trim()
                       : "Student";
                   const issueDate = row.issueDate ?? new Date().toISOString();
+
                   return (
                     <tr key={row._id} className="hover:bg-slate-50/80">
                       <td className="px-4 py-3">
                         <input
-                          type="checkbox"
-                          checked={selectedCertIds.includes(row._id)}
-                          onChange={() => toggleCertSelection(row._id)}
                           aria-label={`Select ${name}`}
+                          checked={selectedCertIds.includes(row._id)}
                           className="h-4 w-4 accent-primary"
+                          type="checkbox"
+                          onChange={() => toggleCertSelection(row._id)}
                         />
                       </td>
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">
                         {row.certificateId}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-800">{name}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">
+                        {name}
+                      </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-600">
                         {en?.nationalId ?? "—"}
                       </td>
@@ -898,8 +927,6 @@ export default function CertificationsPage() {
                       </td>
                       <td className="px-6 py-3 text-right">
                         <IssuedCertificateActions
-                          templateKey={row._id}
-                          studentName={name}
                           certificate={{
                             certificateId: row.certificateId,
                             issueDate,
@@ -908,6 +935,8 @@ export default function CertificationsPage() {
                             certificateType: row.certificateType,
                             heldAt: row.heldAt,
                           }}
+                          studentName={name}
+                          templateKey={row._id}
                         />
                       </td>
                     </tr>
@@ -927,21 +956,22 @@ export default function CertificationsPage() {
             en?.firstName || en?.lastName
               ? `${en?.firstName ?? ""} ${en?.lastName ?? ""}`.trim()
               : "Student";
+
           return (
             <div
               key={`bulk-${row._id}`}
               className="fixed top-[200vh] left-[200vw] pointer-events-none opacity-0"
             >
               <CertificateTemplate
-                variant="export"
                 certificateId={row.certificateId}
+                certificateType={row.certificateType}
+                courseName={row.courseName}
+                heldAt={row.heldAt}
                 issueDate={row.issueDate ?? new Date().toISOString()}
                 performanceSummary={row.performanceSummary ?? ""}
                 studentName={name}
-                courseName={row.courseName}
-                certificateType={row.certificateType}
-                heldAt={row.heldAt}
                 templateId={`bulk-cert-export-${row._id}`}
+                variant="export"
               />
             </div>
           );
@@ -950,21 +980,23 @@ export default function CertificationsPage() {
       <IssueCertificateDialog
         open={issueDialogOpen}
         recipients={queue}
-        onRemoveRecipient={removeFromQueue}
         onClose={() => setIssueDialogOpen(false)}
         onIssued={(result) => {
           setIssueResult(result);
           const issuedIds = new Set(result.issued.map((i) => i.enrollmentId));
           const skippedIds = new Set(result.skipped.map((s) => s.enrollmentId));
+
           setQueue((prev) =>
             prev.filter(
               (item) =>
-                !issuedIds.has(item.enrollmentId) && !skippedIds.has(item.enrollmentId),
+                !issuedIds.has(item.enrollmentId) &&
+                !skippedIds.has(item.enrollmentId),
             ),
           );
           void loadIssued();
           void fetchCandidates();
         }}
+        onRemoveRecipient={removeFromQueue}
       />
     </div>
   );

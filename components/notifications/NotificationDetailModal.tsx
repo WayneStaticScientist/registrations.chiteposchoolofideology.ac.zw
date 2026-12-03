@@ -18,6 +18,7 @@ export default function NotificationDetailModal({
   onClose: () => void;
 }) {
   const router = useRouter();
+
   if (!notification) return null;
 
   const meta = getCategoryMeta(notification.category);
@@ -37,8 +38,8 @@ export default function NotificationDetailModal({
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-        onClick={onClose}
         role="presentation"
+        onClick={onClose}
       />
 
       <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
@@ -88,10 +89,10 @@ export default function NotificationDetailModal({
           </div>
 
           <button
-            type="button"
-            onClick={onClose}
             aria-label="Close notification"
             className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            type="button"
+            onClick={onClose}
           >
             <X size={20} />
           </button>
@@ -190,18 +191,20 @@ export default function NotificationDetailModal({
 
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
           <button
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
           >
             Close
           </button>
 
           {hasAction && notification.actionUrl && (
             <button
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-primary/90"
               type="button"
               onClick={() => {
                 const url = notification.actionUrl!;
+
                 onClose();
                 if (url.startsWith("http")) {
                   window.open(url, "_blank", "noopener,noreferrer");
@@ -209,7 +212,6 @@ export default function NotificationDetailModal({
                   router.push(url);
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-primary/90"
             >
               <span>{notification.actionLabel || "Open"}</span>
               <ArrowUpRight size={14} />

@@ -1,13 +1,15 @@
 import "@/styles/globals.css";
 import clsx from "clsx";
+import { Metadata, Viewport } from "next";
+
 import { Providers } from "./providers";
+
 import {
   fontSans,
   fontCinzel,
   fontPlayfair,
   fontAlexBrush,
 } from "@/config/fonts";
-import { Metadata, Viewport } from "next";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {

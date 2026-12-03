@@ -41,8 +41,10 @@ type NavGroup = {
 function isNavActive(pathname: string | null, href: string) {
   const current = pathname?.toLowerCase() ?? "";
   const target = href.toLowerCase();
+
   if (target === "/") return current === "/";
   if (target === "/fees") return current === "/fees";
+
   return current === target || current.startsWith(`${target}/`);
 }
 
@@ -63,9 +65,6 @@ function NavButton({
 
   return (
     <button
-      type="button"
-      onClick={onClick}
-      title={!expanded ? item.name : undefined}
       className={`group relative flex w-full items-center rounded-xl transition-all duration-200 ${
         expanded ? "gap-3 px-3 py-2.5" : "justify-center py-3 lg:px-0"
       } ${
@@ -75,6 +74,9 @@ function NavButton({
             ? "text-emerald-300/90 hover:bg-rose-500/10 hover:text-rose-300"
             : "text-emerald-200/80 hover:bg-emerald-900/60 hover:text-emerald-50"
       }`}
+      title={!expanded ? item.name : undefined}
+      type="button"
+      onClick={onClick}
     >
       {active && (
         <span
@@ -95,7 +97,9 @@ function NavButton({
       </span>
       <span
         className={`truncate text-sm font-medium tracking-wide transition-all duration-300 ${
-          expanded ? "opacity-100" : "lg:pointer-events-none lg:w-0 lg:opacity-0"
+          expanded
+            ? "opacity-100"
+            : "lg:pointer-events-none lg:w-0 lg:opacity-0"
         }`}
       >
         {item.name}
@@ -199,7 +203,12 @@ export function Sidebar({
             className={`flex min-w-0 items-center overflow-hidden ${isExpanded ? "gap-3" : "w-full justify-center"}`}
           >
             <div className="relative flex shrink-0 rounded-2xl bg-white p-2 shadow-lg shadow-emerald-500/25 ring-1 ring-emerald-400/30">
-              <Image alt="Chitepo logo" height={28} src="/apple-touch-icon.png" width={28} />
+              <Image
+                alt="Chitepo logo"
+                height={28}
+                src="/apple-touch-icon.png"
+                width={28}
+              />
             </div>
             {isExpanded && (
               <div className="min-w-0">
@@ -213,10 +222,10 @@ export function Sidebar({
             )}
           </div>
           <button
-            type="button"
-            className="rounded-lg p-2 text-emerald-300 hover:bg-emerald-900/60 hover:text-white lg:hidden"
-            onClick={() => setIsMobileOpen(false)}
             aria-label="Close menu"
+            className="rounded-lg p-2 text-emerald-300 hover:bg-emerald-900/60 hover:text-white lg:hidden"
+            type="button"
+            onClick={() => setIsMobileOpen(false)}
           >
             <X size={22} />
           </button>
@@ -266,14 +275,14 @@ export function Sidebar({
             onClick={handleLogout}
           />
           <button
-            type="button"
+            aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
             className={`mt-3 hidden w-full items-center rounded-xl border border-emerald-800/60 bg-emerald-950/50 text-emerald-300 transition-all hover:border-emerald-700 hover:bg-emerald-900/50 hover:text-white lg:flex ${
               isExpanded
                 ? "justify-center gap-2 px-3 py-2.5 text-sm font-medium"
                 : "justify-center p-2.5"
             }`}
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            aria-label={isExpanded ? "Collapse sidebar" : "Expand sidebar"}
           >
             {isExpanded ? (
               <>

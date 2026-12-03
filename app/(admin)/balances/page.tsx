@@ -70,7 +70,12 @@ type FilteredSummary = {
 
 type BalancesResponse = {
   data: BalanceRow[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   overview: BalanceOverview;
   filteredSummary: FilteredSummary;
 };
@@ -142,16 +147,20 @@ export default function BalancesPage() {
   const fetchBalances = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get<BalancesResponse>("/enrollments/admin/balances", {
-        params: {
-          balanceStatus,
-          enrollmentStatus,
-          sort,
-          q: search.trim() || undefined,
-          page,
-          limit: 25,
+      const res = await api.get<BalancesResponse>(
+        "/enrollments/admin/balances",
+        {
+          params: {
+            balanceStatus,
+            enrollmentStatus,
+            sort,
+            q: search.trim() || undefined,
+            page,
+            limit: 25,
+          },
         },
-      });
+      );
+
       setRows(res.data.data ?? []);
       setPagination(res.data.pagination);
       setOverview(res.data.overview);
@@ -190,6 +199,7 @@ export default function BalancesPage() {
         limit: 2000,
       },
     });
+
     return res.data;
   };
 
@@ -205,6 +215,7 @@ export default function BalancesPage() {
     setExportingCsv(true);
     try {
       const res = await fetchAllForExport();
+
       exportToCsv(
         `Balances_arrears_${new Date().toISOString().slice(0, 10)}.csv`,
         [
@@ -251,6 +262,7 @@ export default function BalancesPage() {
     setExportingPdf(true);
     try {
       const res = await fetchAllForExport();
+
       await downloadArrearsReportPdf(
         (res.data ?? []).map((r) => ({
           name: `${r.firstName} ${r.lastName}`.trim(),
@@ -284,17 +296,17 @@ export default function BalancesPage() {
             Balances &amp; arrears
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">
-            Track unpaid and partially settled accepted or registered student accounts,
-            pending Paynow checks, and downloadable fee statements.
+            Track unpaid and partially settled accepted or registered student
+            accounts, pending Paynow checks, and downloadable fee statements.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
-            type="button"
-            disabled={loading || filteredSummary.total === 0 || exportingCsv}
-            onClick={() => void handleExportCsv()}
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:opacity-50"
+            disabled={loading || filteredSummary.total === 0 || exportingCsv}
+            type="button"
+            onClick={() => void handleExportCsv()}
           >
             {exportingCsv ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -304,10 +316,10 @@ export default function BalancesPage() {
             Export CSV
           </button>
           <button
-            type="button"
-            disabled={loading || filteredSummary.total === 0 || exportingPdf}
-            onClick={() => void handleExportPdf()}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-primary/90 disabled:opacity-50"
+            disabled={loading || filteredSummary.total === 0 || exportingPdf}
+            type="button"
+            onClick={() => void handleExportPdf()}
           >
             {exportingPdf ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -328,19 +340,19 @@ export default function BalancesPage() {
             {formatUsd(overview.totalArrearsSum)}
           </p>
           <p className="mt-1 text-xs text-amber-800">
-            {overview.owingCount} student{overview.owingCount === 1 ? "" : "s"} owing ·{" "}
-            {overview.totalEligible} total billed
+            {overview.owingCount} student{overview.owingCount === 1 ? "" : "s"}{" "}
+            owing · {overview.totalEligible} total billed
           </p>
         </div>
 
         <button
-          type="button"
-          onClick={() => selectBalanceTab("unpaid")}
           className={`rounded-2xl border p-5 text-left shadow-sm transition ${
             balanceStatus === "unpaid"
               ? "border-rose-400 bg-rose-50 ring-2 ring-rose-200"
               : "border-zinc-200 bg-white hover:border-rose-200"
           }`}
+          type="button"
+          onClick={() => selectBalanceTab("unpaid")}
         >
           <p className="text-xs font-bold uppercase tracking-wide text-rose-600">
             Unpaid accounts
@@ -352,13 +364,13 @@ export default function BalancesPage() {
         </button>
 
         <button
-          type="button"
-          onClick={() => selectBalanceTab("partial")}
           className={`rounded-2xl border p-5 text-left shadow-sm transition ${
             balanceStatus === "partial"
               ? "border-amber-400 bg-amber-50 ring-2 ring-amber-200"
               : "border-zinc-200 bg-white hover:border-amber-200"
           }`}
+          type="button"
+          onClick={() => selectBalanceTab("partial")}
         >
           <p className="text-xs font-bold uppercase tracking-wide text-amber-600">
             Partially paid
@@ -370,13 +382,13 @@ export default function BalancesPage() {
         </button>
 
         <button
-          type="button"
-          onClick={() => selectBalanceTab("settled")}
           className={`rounded-2xl border p-5 text-left shadow-sm transition ${
             balanceStatus === "settled"
               ? "border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200"
               : "border-zinc-200 bg-white hover:border-emerald-200"
           }`}
+          type="button"
+          onClick={() => selectBalanceTab("settled")}
         >
           <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
             Settled accounts
@@ -397,46 +409,43 @@ export default function BalancesPage() {
           {BALANCE_TABS.map((tab) => (
             <button
               key={tab.id}
-              type="button"
-              onClick={() => selectBalanceTab(tab.id)}
               className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                 balanceStatus === tab.id
                   ? "bg-primary text-white shadow-sm"
                   : "border border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
               }`}
+              type="button"
+              onClick={() => selectBalanceTab(tab.id)}
             >
               {tab.label}
             </button>
           ))}
         </div>
 
-        <form
-          onSubmit={applySearch}
-          className="flex flex-wrap items-end gap-3"
-        >
+        <form className="flex flex-wrap items-end gap-3" onSubmit={applySearch}>
           <div className="relative min-w-[220px] flex-1">
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
               size={18}
             />
             <input
-              type="search"
+              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="Search student name, National ID, email, or phone…"
+              type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
 
           <div>
             <label className="text-xs font-bold text-zinc-500">Stage</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={enrollmentStatus}
               onChange={(e) => {
                 setEnrollmentStatus(e.target.value as EnrollmentStageFilter);
                 setPage(1);
               }}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="all">Accepted &amp; Registered</option>
               <option value="accepted">Accepted only</option>
@@ -447,12 +456,12 @@ export default function BalancesPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Sort</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value as SortOption);
                 setPage(1);
               }}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="due_desc">Highest due</option>
               <option value="due_asc">Lowest due</option>
@@ -462,8 +471,8 @@ export default function BalancesPage() {
           </div>
 
           <button
-            type="submit"
             className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-zinc-800"
+            type="submit"
           >
             Apply
           </button>
@@ -471,7 +480,8 @@ export default function BalancesPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
           <p>
-            Showing <strong className="text-zinc-800">{filteredSummary.total}</strong>{" "}
+            Showing{" "}
+            <strong className="text-zinc-800">{filteredSummary.total}</strong>{" "}
             matching account{filteredSummary.total === 1 ? "" : "s"}
           </p>
           <p>
@@ -494,7 +504,7 @@ export default function BalancesPage() {
       <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
         {loading ? (
           <div className="flex h-48 items-center justify-center">
-            <Spinner size="lg" color="success" />
+            <Spinner color="success" size="lg" />
           </div>
         ) : rows.length === 0 ? (
           <p className="px-6 py-16 text-center text-zinc-500">
@@ -517,23 +527,30 @@ export default function BalancesPage() {
                 {rows.map((row) => {
                   const pct =
                     row.totalBilled > 0
-                      ? Math.min(100, Math.round((row.totalPaid / row.totalBilled) * 100))
+                      ? Math.min(
+                          100,
+                          Math.round((row.totalPaid / row.totalBilled) * 100),
+                        )
                       : 100;
                   const lastPay = formatExactDateTimeTable(row.lastPaymentAt);
 
                   return (
                     <tr
                       key={row._id}
-                      onClick={() => setSelectedId(row._id)}
                       className="cursor-pointer transition-colors hover:bg-zinc-50/80"
+                      onClick={() => setSelectedId(row._id)}
                     >
                       <td className="px-5 py-4">
                         <div className="font-bold text-zinc-900">
                           {row.firstName} {row.lastName}
                         </div>
-                        <div className="text-xs text-zinc-500">{row.phoneNumber}</div>
+                        <div className="text-xs text-zinc-500">
+                          {row.phoneNumber}
+                        </div>
                         {row.email ? (
-                          <div className="text-xs text-zinc-500">{row.email}</div>
+                          <div className="text-xs text-zinc-500">
+                            {row.email}
+                          </div>
                         ) : null}
                       </td>
                       <td className="px-5 py-4 font-mono text-xs font-semibold text-zinc-700">
@@ -559,7 +576,9 @@ export default function BalancesPage() {
                         <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
                           <div
                             className={`h-full rounded-full ${
-                              row.amountDue <= 0 ? "bg-emerald-500" : "bg-amber-500"
+                              row.amountDue <= 0
+                                ? "bg-emerald-500"
+                                : "bg-amber-500"
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -567,7 +586,9 @@ export default function BalancesPage() {
                         <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                           <span
                             className={`font-bold ${
-                              row.amountDue > 0 ? "text-amber-700" : "text-emerald-700"
+                              row.amountDue > 0
+                                ? "text-amber-700"
+                                : "text-emerald-700"
                             }`}
                           >
                             {row.amountDue > 0
@@ -586,9 +607,13 @@ export default function BalancesPage() {
                       <td className="whitespace-nowrap px-5 py-4 text-xs text-zinc-600">
                         {row.lastPaymentAt ? (
                           <>
-                            <span className="block font-medium">{lastPay.date}</span>
+                            <span className="block font-medium">
+                              {lastPay.date}
+                            </span>
                             {lastPay.time ? (
-                              <span className="block text-zinc-400">{lastPay.time}</span>
+                              <span className="block text-zinc-400">
+                                {lastPay.time}
+                              </span>
                             ) : null}
                           </>
                         ) : (
@@ -610,22 +635,23 @@ export default function BalancesPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <p className="text-zinc-500">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
+            Page {pagination.page} of {pagination.totalPages} (
+            {pagination.total} records)
           </p>
           <div className="flex gap-2">
             <button
-              type="button"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page <= 1 || loading}
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Previous
             </button>
             <button
-              type="button"
-              disabled={page >= pagination.totalPages || loading}
-              onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page >= pagination.totalPages || loading}
+              type="button"
+              onClick={() => setPage((p) => p + 1)}
             >
               Next
             </button>

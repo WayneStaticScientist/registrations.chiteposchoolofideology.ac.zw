@@ -105,9 +105,11 @@ type AcademicsResponse = {
 };
 
 function gradeForPercent(pct: number) {
-  if (pct >= 80) return { label: "Distinction", cls: "bg-emerald-100 text-emerald-800" };
+  if (pct >= 80)
+    return { label: "Distinction", cls: "bg-emerald-100 text-emerald-800" };
   if (pct >= 65) return { label: "Merit", cls: "bg-sky-100 text-sky-800" };
   if (pct >= 50) return { label: "Pass", cls: "bg-amber-100 text-amber-800" };
+
   return { label: "Needs review", cls: "bg-rose-100 text-rose-800" };
 }
 
@@ -137,6 +139,7 @@ export default function StudentAcademicsPage() {
           },
         },
       );
+
       setData(res.data.data);
     } catch {
       setError("Could not load student attendance and quiz records.");
@@ -152,20 +155,25 @@ export default function StudentAcademicsPage() {
 
   const yearOptions = useMemo(() => {
     const out: number[] = [];
+
     for (let y = currentYear + 1; y >= currentYear - 8; y--) {
       out.push(y);
     }
+
     return out;
   }, [currentYear]);
 
   const curriculumWithAttempts = useMemo(() => {
     if (!data) return [];
     const attemptsByQuiz = new Map<string, QuizAttemptRow[]>();
+
     for (const att of data.quizAttempts) {
       const list = attemptsByQuiz.get(att.quizId) ?? [];
+
       list.push(att);
       attemptsByQuiz.set(att.quizId, list);
     }
+
     return data.allQuizzes
       .filter((q) => !courseId || q.courseId === courseId)
       .map((q) => {
@@ -173,8 +181,10 @@ export default function StudentAcademicsPage() {
         const completed = list.filter((a) => a.status === "completed");
         const best = completed.reduce<QuizAttemptRow | null>((acc, cur) => {
           if (!acc || cur.percentage > acc.percentage) return cur;
+
           return acc;
         }, null);
+
         return {
           ...q,
           attemptCount: list.length,
@@ -186,7 +196,9 @@ export default function StudentAcademicsPage() {
 
   const handleExportQuizzesCsv = () => {
     if (!data) return;
-    const studentName = `${data.enrollment.firstName} ${data.enrollment.lastName}`.trim();
+    const studentName =
+      `${data.enrollment.firstName} ${data.enrollment.lastName}`.trim();
+
     exportToCsv(
       `Quiz_scores_${data.enrollment.nationalId}_${new Date().toISOString().slice(0, 10)}.csv`,
       [
@@ -230,8 +242,8 @@ export default function StudentAcademicsPage() {
     return (
       <div className="mx-auto max-w-4xl space-y-4">
         <Link
-          href="/enrollments"
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary"
+          href="/enrollments"
         >
           <ArrowLeft size={18} />
           Back to enrollments
@@ -243,24 +255,25 @@ export default function StudentAcademicsPage() {
     );
   }
 
-  const studentName = `${data.enrollment.firstName} ${data.enrollment.lastName}`.trim();
+  const studentName =
+    `${data.enrollment.firstName} ${data.enrollment.lastName}`.trim();
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/enrollments"
           className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-primary"
+          href="/enrollments"
         >
           <ArrowLeft size={18} />
           Back to enrollments
         </Link>
 
         <button
-          type="button"
-          disabled={data.quizAttempts.length === 0}
-          onClick={handleExportQuizzesCsv}
           className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-bold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:opacity-50"
+          disabled={data.quizAttempts.length === 0}
+          type="button"
+          onClick={handleExportQuizzesCsv}
         >
           <FileSpreadsheet size={16} />
           Export Quiz Scores CSV
@@ -275,7 +288,9 @@ export default function StudentAcademicsPage() {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-black text-slate-900">{studentName}</h1>
+              <h1 className="text-2xl font-black text-slate-900">
+                {studentName}
+              </h1>
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold uppercase text-emerald-800">
                 {data.enrollment.status}
               </span>
@@ -285,7 +300,9 @@ export default function StudentAcademicsPage() {
                 {data.enrollment.nationalId}
               </span>
               {data.enrollment.email ? ` · ${data.enrollment.email}` : ""}
-              {data.enrollment.phoneNumber ? ` · ${data.enrollment.phoneNumber}` : ""}
+              {data.enrollment.phoneNumber
+                ? ` · ${data.enrollment.phoneNumber}`
+                : ""}
             </p>
           </div>
         </div>
@@ -296,9 +313,9 @@ export default function StudentAcademicsPage() {
               Course filter
             </label>
             <select
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800"
               value={courseId}
               onChange={(e) => setCourseId(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800"
             >
               <option value="">All courses</option>
               {data.courses.map((c) => (
@@ -316,17 +333,17 @@ export default function StudentAcademicsPage() {
             </label>
             <div className="flex items-center gap-1">
               <button
+                aria-label="Previous year"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setYear((y) => y - 1)}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Previous year"
               >
                 <ChevronLeft size={16} />
               </button>
               <select
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800"
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800"
               >
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>
@@ -335,10 +352,10 @@ export default function StudentAcademicsPage() {
                 ))}
               </select>
               <button
+                aria-label="Next year"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setYear((y) => y + 1)}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Next year"
               >
                 <ChevronRight size={16} />
               </button>
@@ -354,8 +371,9 @@ export default function StudentAcademicsPage() {
             Student portal account not yet registered
           </h2>
           <p className="mx-auto mt-1 max-w-lg text-sm text-amber-800">
-            This applicant has not completed their student portal account registration yet,
-            so they have no live attendance sessions or quiz attempts on record.
+            This applicant has not completed their student portal account
+            registration yet, so they have no live attendance sessions or quiz
+            attempts on record.
           </p>
         </div>
       ) : (
@@ -385,7 +403,9 @@ export default function StudentAcademicsPage() {
                 {data.summary.totalPresentInYear}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {courseId ? "Filtered by selected course" : "Across all courses"}
+                {courseId
+                  ? "Filtered by selected course"
+                  : "Across all courses"}
               </p>
             </div>
 
@@ -413,7 +433,8 @@ export default function StudentAcademicsPage() {
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {data.summary.totalQuizzesCount} quiz
-                {data.summary.totalQuizzesCount === 1 ? "" : "zes"} in curriculum
+                {data.summary.totalQuizzesCount === 1 ? "" : "zes"} in
+                curriculum
               </p>
             </div>
           </section>
@@ -427,9 +448,9 @@ export default function StudentAcademicsPage() {
             ) : (
               <AttendanceHeatmap
                 days={data.heatmap.days}
-                year={year}
-                title={`Attendance heatmap (${year})`}
                 subtitle="Daily count of live lecture sessions attended past the lecturer's attendance threshold."
+                title={`Attendance heatmap (${year})`}
+                year={year}
               />
             )}
 
@@ -460,12 +481,15 @@ export default function StudentAcademicsPage() {
                     <tbody className="divide-y divide-slate-100">
                       {data.attendanceRecords.map((rec) => {
                         const when = formatExactDateTimeTable(rec.date);
+
                         return (
                           <tr key={rec._id} className="hover:bg-slate-50/70">
                             <td className="whitespace-nowrap px-6 py-3 text-xs text-slate-700">
                               <span className="font-medium">{when.date}</span>
                               {when.time ? (
-                                <span className="block text-slate-400">{when.time}</span>
+                                <span className="block text-slate-400">
+                                  {when.time}
+                                </span>
                               ) : null}
                             </td>
                             <td className="px-6 py-3 text-xs font-semibold text-slate-800">
@@ -476,7 +500,9 @@ export default function StudentAcademicsPage() {
                               {rec.sessionTitle}
                             </td>
                             <td className="px-6 py-3 text-xs font-semibold text-slate-700">
-                              {rec.watchPercent != null ? `${rec.watchPercent}%` : "—"}
+                              {rec.watchPercent != null
+                                ? `${rec.watchPercent}%`
+                                : "—"}
                             </td>
                             <td className="px-6 py-3">
                               <span
@@ -509,30 +535,31 @@ export default function StudentAcademicsPage() {
                   Quizzes &amp; scores
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Every quiz attempt and overall curriculum completion for {studentName}.
+                  Every quiz attempt and overall curriculum completion for{" "}
+                  {studentName}.
                 </p>
               </div>
 
               <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
                 <button
-                  type="button"
-                  onClick={() => setQuizTab("attempts")}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
                     quizTab === "attempts"
                       ? "bg-white text-primary shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
+                  type="button"
+                  onClick={() => setQuizTab("attempts")}
                 >
                   All attempts ({data.quizAttempts.length})
                 </button>
                 <button
-                  type="button"
-                  onClick={() => setQuizTab("curriculum")}
                   className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
                     quizTab === "curriculum"
                       ? "bg-white text-primary shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
+                  type="button"
+                  onClick={() => setQuizTab("curriculum")}
                 >
                   All quizzes ({curriculumWithAttempts.length})
                 </button>
@@ -564,6 +591,7 @@ export default function StudentAcademicsPage() {
                         const when = formatExactDateTimeTable(
                           att.completedAt || att.startedAt,
                         );
+
                         return (
                           <tr key={att._id} className="hover:bg-slate-50/70">
                             <td className="px-6 py-4 font-bold text-slate-900">
@@ -574,7 +602,9 @@ export default function StudentAcademicsPage() {
                                 {att.courseCode ? `${att.courseCode} · ` : ""}
                                 {att.courseTitle}
                               </span>
-                              <span className="text-slate-500">{att.topicTitle}</span>
+                              <span className="text-slate-500">
+                                {att.topicTitle}
+                              </span>
                             </td>
                             <td className="px-6 py-4 font-mono text-sm font-bold text-slate-800">
                               {att.score} / {att.totalQuestions}
@@ -592,7 +622,9 @@ export default function StudentAcademicsPage() {
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-xs text-slate-400">Pending</span>
+                                <span className="text-xs text-slate-400">
+                                  Pending
+                                </span>
                               )}
                             </td>
                             <td className="px-6 py-4">
@@ -603,14 +635,20 @@ export default function StudentAcademicsPage() {
                                     : "bg-amber-100 text-amber-800"
                                 }`}
                               >
-                                {att.status === "in-progress" && <Clock size={11} />}
+                                {att.status === "in-progress" && (
+                                  <Clock size={11} />
+                                )}
                                 {att.status}
                               </span>
                             </td>
                             <td className="whitespace-nowrap px-6 py-4 text-xs text-slate-600">
-                              <span className="block font-medium">{when.date}</span>
+                              <span className="block font-medium">
+                                {when.date}
+                              </span>
                               {when.time ? (
-                                <span className="block text-slate-400">{when.time}</span>
+                                <span className="block text-slate-400">
+                                  {when.time}
+                                </span>
                               ) : null}
                             </td>
                           </tr>
@@ -639,7 +677,9 @@ export default function StudentAcademicsPage() {
                   <tbody className="divide-y divide-slate-100">
                     {curriculumWithAttempts.map((q) => (
                       <tr key={q._id} className="hover:bg-slate-50/70">
-                        <td className="px-6 py-4 font-bold text-slate-900">{q.title}</td>
+                        <td className="px-6 py-4 font-bold text-slate-900">
+                          {q.title}
+                        </td>
                         <td className="px-6 py-4 text-xs">
                           <span className="block font-semibold text-slate-800">
                             {q.courseCode ? `${q.courseCode} · ` : ""}
@@ -649,16 +689,21 @@ export default function StudentAcademicsPage() {
                         </td>
                         <td className="px-6 py-4 text-xs text-slate-600">
                           {q.questionCount} Qs
-                          {q.durationMinutes > 0 ? ` · ${q.durationMinutes} min` : ""}
+                          {q.durationMinutes > 0
+                            ? ` · ${q.durationMinutes} min`
+                            : ""}
                         </td>
                         <td className="px-6 py-4 text-xs font-semibold text-slate-700">
-                          {q.attemptCount > 0 ? `${q.attemptCount} attempt(s)` : "—"}
+                          {q.attemptCount > 0
+                            ? `${q.attemptCount} attempt(s)`
+                            : "—"}
                         </td>
                         <td className="px-6 py-4">
                           {q.bestAttempt ? (
                             <div className="flex items-center gap-2">
                               <span className="font-mono text-xs font-bold text-slate-800">
-                                {q.bestAttempt.score}/{q.bestAttempt.totalQuestions}
+                                {q.bestAttempt.score}/
+                                {q.bestAttempt.totalQuestions}
                               </span>
                               <span
                                 className={`rounded-full px-2 py-0.5 text-xs font-bold ${gradeForPercent(q.bestAttempt.percentage).cls}`}

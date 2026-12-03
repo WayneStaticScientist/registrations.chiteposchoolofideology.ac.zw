@@ -37,12 +37,15 @@ export default function CurrenciesPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get<{ data: CurrencyRow[]; baseCurrencyCode: string }>(
-        "/payments/currencies",
-      );
+      const res = await api.get<{
+        data: CurrencyRow[];
+        baseCurrencyCode: string;
+      }>("/payments/currencies");
+
       setRows(res.data.data ?? []);
       setBaseCode(res.data.baseCurrencyCode ?? "USD");
       const edits: Record<string, string> = {};
+
       for (const c of res.data.data ?? []) {
         if (!c.isBase) edits[c._id] = String(c.rateToBase);
       }
@@ -61,8 +64,10 @@ export default function CurrenciesPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     const rate = Number.parseFloat(form.rateToBase);
+
     if (!Number.isFinite(rate) || rate <= 0) {
       alert("Enter a valid exchange rate to base currency.");
+
       return;
     }
     setCreating(true);
@@ -79,6 +84,7 @@ export default function CurrenciesPage() {
     } catch (error: unknown) {
       if (error instanceof Error && error.message === "SESSION_EXPIRED") return;
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Could not add currency.");
     } finally {
       setCreating(false);
@@ -88,8 +94,10 @@ export default function CurrenciesPage() {
   const saveRate = async (row: CurrencyRow) => {
     const raw = rateEdits[row._id];
     const rate = Number.parseFloat(raw);
+
     if (!Number.isFinite(rate) || rate <= 0) {
       alert("Invalid rate.");
+
       return;
     }
     setSavingId(row._id);
@@ -98,6 +106,7 @@ export default function CurrenciesPage() {
       await load();
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Could not update rate.");
     } finally {
       setSavingId(null);
@@ -118,7 +127,10 @@ export default function CurrenciesPage() {
       await load();
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
-      alert(axiosErr.response?.data?.error || "Could not change base currency.");
+
+      alert(
+        axiosErr.response?.data?.error || "Could not change base currency.",
+      );
     } finally {
       setSavingId(null);
     }
@@ -138,11 +150,13 @@ export default function CurrenciesPage() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold text-slate-800">Configured currencies</h2>
+          <h2 className="text-lg font-bold text-slate-800">
+            Configured currencies
+          </h2>
           <button
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90"
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90"
           >
             <Plus size={18} />
             Add currency
@@ -151,37 +165,49 @@ export default function CurrenciesPage() {
 
         {showForm && (
           <form
-            onSubmit={(e) => void handleCreate(e)}
             className="mb-6 grid gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:grid-cols-2"
+            onSubmit={(e) => void handleCreate(e)}
           >
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Code</span>
+              <span className="mb-1 block font-medium text-slate-700">
+                Code
+              </span>
               <input
                 required
-                maxLength={4}
-                value={form.code}
-                onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
-                placeholder="ZWG"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2 uppercase"
+                maxLength={4}
+                placeholder="ZWG"
+                value={form.code}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))
+                }
               />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Name</span>
+              <span className="mb-1 block font-medium text-slate-700">
+                Name
+              </span>
               <input
                 required
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder="Zimbabwe Gold"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                placeholder="Zimbabwe Gold"
+                value={form.name}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, name: e.target.value }))
+                }
               />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Symbol</span>
+              <span className="mb-1 block font-medium text-slate-700">
+                Symbol
+              </span>
               <input
-                value={form.symbol}
-                onChange={(e) => setForm((f) => ({ ...f, symbol: e.target.value }))}
-                placeholder="ZWG"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                placeholder="ZWG"
+                value={form.symbol}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, symbol: e.target.value }))
+                }
               />
             </label>
             <label className="text-sm sm:col-span-2">
@@ -190,30 +216,32 @@ export default function CurrenciesPage() {
               </span>
               <input
                 required
-                type="number"
-                min="0.000001"
-                step="any"
-                value={form.rateToBase}
-                onChange={(e) => setForm((f) => ({ ...f, rateToBase: e.target.value }))}
-                placeholder="e.g. 0.027 if 1 ZWG ≈ 0.027 USD"
                 className="w-full rounded-lg border border-slate-200 px-3 py-2"
+                min="0.000001"
+                placeholder="e.g. 0.027 if 1 ZWG ≈ 0.027 USD"
+                step="any"
+                type="number"
+                value={form.rateToBase}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, rateToBase: e.target.value }))
+                }
               />
             </label>
             <div className="flex gap-2 sm:col-span-2">
               <button
-                type="submit"
-                disabled={creating}
                 className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+                disabled={creating}
+                type="submit"
               >
                 {creating ? "Saving…" : "Save currency"}
               </button>
               <button
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
                 type="button"
                 onClick={() => {
                   setShowForm(false);
                   setForm(emptyForm);
                 }}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600"
               >
                 Cancel
               </button>
@@ -243,7 +271,9 @@ export default function CurrenciesPage() {
                     <td className="px-4 py-3">
                       <p className="font-bold text-slate-800">
                         {row.code}{" "}
-                        <span className="font-normal text-slate-500">· {row.name}</span>
+                        <span className="font-normal text-slate-500">
+                          · {row.name}
+                        </span>
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -253,10 +283,10 @@ export default function CurrenciesPage() {
                         </span>
                       ) : (
                         <button
-                          type="button"
-                          disabled={savingId === row._id}
-                          onClick={() => void setAsBase(row)}
                           className="text-xs font-semibold text-slate-500 underline-offset-2 hover:text-primary hover:underline"
+                          disabled={savingId === row._id}
+                          type="button"
+                          onClick={() => void setAsBase(row)}
                         >
                           Set as base
                         </button>
@@ -267,11 +297,14 @@ export default function CurrenciesPage() {
                         <span className="text-slate-600">1 (fixed)</span>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-500">1 {row.code} =</span>
+                          <span className="text-xs text-slate-500">
+                            1 {row.code} =
+                          </span>
                           <input
-                            type="number"
+                            className="w-28 rounded-lg border border-slate-200 px-2 py-1 text-sm"
                             min="0.000001"
                             step="any"
+                            type="number"
                             value={rateEdits[row._id] ?? ""}
                             onChange={(e) =>
                               setRateEdits((prev) => ({
@@ -279,9 +312,10 @@ export default function CurrenciesPage() {
                                 [row._id]: e.target.value,
                               }))
                             }
-                            className="w-28 rounded-lg border border-slate-200 px-2 py-1 text-sm"
                           />
-                          <span className="text-xs text-slate-500">{baseCode}</span>
+                          <span className="text-xs text-slate-500">
+                            {baseCode}
+                          </span>
                         </div>
                       )}
                     </td>
@@ -293,10 +327,10 @@ export default function CurrenciesPage() {
                     <td className="px-4 py-3 text-right">
                       {!row.isBase && (
                         <button
-                          type="button"
-                          disabled={savingId === row._id}
-                          onClick={() => void saveRate(row)}
                           className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                          disabled={savingId === row._id}
+                          type="button"
+                          onClick={() => void saveRate(row)}
                         >
                           {savingId === row._id ? "…" : "Update rate"}
                         </button>

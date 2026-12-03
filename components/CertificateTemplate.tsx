@@ -31,7 +31,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
   const formattedDate = React.useMemo(() => {
     try {
       const d = new Date(issueDate);
+
       if (Number.isNaN(d.getTime())) return issueDate;
+
       return d.toLocaleDateString("en-GB", {
         day: "numeric",
         month: "long",
@@ -52,8 +54,8 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
   return (
     <div className={outerClass}>
       <div
-        id={templateId}
         className="relative overflow-hidden bg-white text-zinc-900"
+        id={templateId}
         style={{
           width: "1123px",
           height: "794px",
@@ -72,39 +74,78 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
           <defs>
             {/* Zimbabwe Flag 7-stripe corner diagonal cluster: s = x + y */}
             <g id="corner-flag-cluster">
-              <polygon points="0,0 38,0 0,38" fill="#01512a" />
-              <polygon points="38,0 54,0 0,54 0,38" fill="#f6c90a" />
-              <polygon points="54,0 72,0 0,72 0,54" fill="#e3001b" />
-              <polygon points="72,0 90,0 0,90 0,72" fill="#000000" />
-              <polygon points="90,0 100,0 0,100 0,90" fill="#e3001b" />
-              <polygon points="100,0 108,0 0,108 0,100" fill="#f6c90a" />
-              <polygon points="108,0 116,0 0,116 0,108" fill="#01512a" />
+              <polygon fill="#01512a" points="0,0 38,0 0,38" />
+              <polygon fill="#f6c90a" points="38,0 54,0 0,54 0,38" />
+              <polygon fill="#e3001b" points="54,0 72,0 0,72 0,54" />
+              <polygon fill="#000000" points="72,0 90,0 0,90 0,72" />
+              <polygon fill="#e3001b" points="90,0 100,0 0,100 0,90" />
+              <polygon fill="#f6c90a" points="100,0 108,0 0,108 0,100" />
+              <polygon fill="#01512a" points="108,0 116,0 0,116 0,108" />
             </g>
 
             {/* Detailed 2-tone pointed laurel leaf definition with seamless root joint */}
             <g id="laurel-leaf-pair">
               {/* Root joint that blends with the stem */}
-              <circle cx="0" cy="0" r="3.5" fill="#adc4b4" />
+              <circle cx="0" cy="0" fill="#adc4b4" r="3.5" />
 
               {/* Left Leaf: angled outward-left at -32 deg */}
               <g transform="rotate(-32)">
-                <path d="M 0,0 C -12,-20 -24,-48 0,-76 C -5,-52 -4,-25 0,0 Z" fill="#b2c8b6" />
-                <path d="M 0,0 C 12,-20 24,-48 0,-76 C 5,-52 4,-25 0,0 Z" fill="#d2e4d8" />
-                <line x1="0" y1="0" x2="0" y2="-76" stroke="#9bb4a2" strokeWidth="1.2" />
+                <path
+                  d="M 0,0 C -12,-20 -24,-48 0,-76 C -5,-52 -4,-25 0,0 Z"
+                  fill="#b2c8b6"
+                />
+                <path
+                  d="M 0,0 C 12,-20 24,-48 0,-76 C 5,-52 4,-25 0,0 Z"
+                  fill="#d2e4d8"
+                />
+                <line
+                  stroke="#9bb4a2"
+                  strokeWidth="1.2"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="-76"
+                />
               </g>
 
               {/* Right Leaf: angled outward-right at +32 deg */}
               <g transform="rotate(32)">
-                <path d="M 0,0 C -12,-20 -24,-48 0,-76 C -5,-52 -4,-25 0,0 Z" fill="#b2c8b6" />
-                <path d="M 0,0 C 12,-20 24,-48 0,-76 C 5,-52 4,-25 0,0 Z" fill="#d2e4d8" />
-                <line x1="0" y1="0" x2="0" y2="-76" stroke="#9bb4a2" strokeWidth="1.2" />
+                <path
+                  d="M 0,0 C -12,-20 -24,-48 0,-76 C -5,-52 -4,-25 0,0 Z"
+                  fill="#b2c8b6"
+                />
+                <path
+                  d="M 0,0 C 12,-20 24,-48 0,-76 C 5,-52 4,-25 0,0 Z"
+                  fill="#d2e4d8"
+                />
+                <line
+                  stroke="#9bb4a2"
+                  strokeWidth="1.2"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="-76"
+                />
               </g>
 
               {/* Center Upward Bud/Leaf */}
               <g transform="scale(0.78) translate(0, -14)">
-                <path d="M 0,0 C -9,-16 -18,-38 0,-58 C -4,-39 -3,-19 0,0 Z" fill="#b2c8b6" />
-                <path d="M 0,0 C 9,-16 18,-38 0,-58 C 4,-39 3,-19 0,0 Z" fill="#d2e4d8" />
-                <line x1="0" y1="0" x2="0" y2="-58" stroke="#9bb4a2" strokeWidth="1" />
+                <path
+                  d="M 0,0 C -9,-16 -18,-38 0,-58 C -4,-39 -3,-19 0,0 Z"
+                  fill="#b2c8b6"
+                />
+                <path
+                  d="M 0,0 C 9,-16 18,-38 0,-58 C 4,-39 3,-19 0,0 Z"
+                  fill="#d2e4d8"
+                />
+                <line
+                  stroke="#9bb4a2"
+                  strokeWidth="1"
+                  x1="0"
+                  x2="0"
+                  y1="0"
+                  y2="-58"
+                />
               </g>
             </g>
 
@@ -115,46 +156,90 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
                 d="M 495,650 C 330,640 195,490 202,330 C 208,195 285,128 400,108"
                 fill="none"
                 stroke="#adc4b4"
-                strokeWidth="4"
                 strokeLinecap="round"
+                strokeWidth="4"
               />
 
               {/* Nodes mathematically evaluated on the exact same curve and tangent */}
-              <g transform="translate(495, 650) rotate(-86.5)"><use href="#laurel-leaf-pair" transform="scale(0.85)" /></g>
-              <g transform="translate(408.6, 631.4) rotate(-69.4)"><use href="#laurel-leaf-pair" transform="scale(0.90)" /></g>
-              <g transform="translate(332.3, 589.8) rotate(-53.6)"><use href="#laurel-leaf-pair" transform="scale(0.95)" /></g>
-              <g transform="translate(270, 529.8) rotate(-38.6)"><use href="#laurel-leaf-pair" transform="scale(1.00)" /></g>
-              <g transform="translate(225.7, 456) rotate(-23.2)"><use href="#laurel-leaf-pair" transform="scale(1.04)" /></g>
-              <g transform="translate(203.5, 373.3) rotate(-6.5)"><use href="#laurel-leaf-pair" transform="scale(1.06)" /></g>
-              <g transform="translate(210.8, 268.1) rotate(14.3)"><use href="#laurel-leaf-pair" transform="scale(1.05)" /></g>
-              <g transform="translate(230.4, 216.9) rotate(28.4)"><use href="#laurel-leaf-pair" transform="scale(1.02)" /></g>
-              <g transform="translate(260.1, 175.9) rotate(43.6)"><use href="#laurel-leaf-pair" transform="scale(0.98)" /></g>
-              <g transform="translate(298.9, 144.4) rotate(58)"><use href="#laurel-leaf-pair" transform="scale(0.92)" /></g>
-              <g transform="translate(345.8, 122) rotate(70.3)"><use href="#laurel-leaf-pair" transform="scale(0.86)" /></g>
-              <g transform="translate(400, 108) rotate(80.1)"><use href="#laurel-leaf-pair" transform="scale(0.80)" /></g>
+              <g transform="translate(495, 650) rotate(-86.5)">
+                <use href="#laurel-leaf-pair" transform="scale(0.85)" />
+              </g>
+              <g transform="translate(408.6, 631.4) rotate(-69.4)">
+                <use href="#laurel-leaf-pair" transform="scale(0.90)" />
+              </g>
+              <g transform="translate(332.3, 589.8) rotate(-53.6)">
+                <use href="#laurel-leaf-pair" transform="scale(0.95)" />
+              </g>
+              <g transform="translate(270, 529.8) rotate(-38.6)">
+                <use href="#laurel-leaf-pair" transform="scale(1.00)" />
+              </g>
+              <g transform="translate(225.7, 456) rotate(-23.2)">
+                <use href="#laurel-leaf-pair" transform="scale(1.04)" />
+              </g>
+              <g transform="translate(203.5, 373.3) rotate(-6.5)">
+                <use href="#laurel-leaf-pair" transform="scale(1.06)" />
+              </g>
+              <g transform="translate(210.8, 268.1) rotate(14.3)">
+                <use href="#laurel-leaf-pair" transform="scale(1.05)" />
+              </g>
+              <g transform="translate(230.4, 216.9) rotate(28.4)">
+                <use href="#laurel-leaf-pair" transform="scale(1.02)" />
+              </g>
+              <g transform="translate(260.1, 175.9) rotate(43.6)">
+                <use href="#laurel-leaf-pair" transform="scale(0.98)" />
+              </g>
+              <g transform="translate(298.9, 144.4) rotate(58)">
+                <use href="#laurel-leaf-pair" transform="scale(0.92)" />
+              </g>
+              <g transform="translate(345.8, 122) rotate(70.3)">
+                <use href="#laurel-leaf-pair" transform="scale(0.86)" />
+              </g>
+              <g transform="translate(400, 108) rotate(80.1)">
+                <use href="#laurel-leaf-pair" transform="scale(0.80)" />
+              </g>
             </g>
           </defs>
 
           {/* 1. Outer Solid Green Band (13px along all edges) */}
-          <rect x="0" y="0" width="1123" height="794" fill="none" stroke="#01512a" strokeWidth="26" />
+          <rect
+            fill="none"
+            height="794"
+            stroke="#01512a"
+            strokeWidth="26"
+            width="1123"
+            x="0"
+            y="0"
+          />
 
           {/* 2. Four Zimbabwe Flag Corner Chevron Stripes */}
           <use href="#corner-flag-cluster" />
-          <use href="#corner-flag-cluster" transform="translate(1123, 0) scale(-1, 1)" />
-          <use href="#corner-flag-cluster" transform="translate(0, 794) scale(1, -1)" />
-          <use href="#corner-flag-cluster" transform="translate(1123, 794) scale(-1, -1)" />
+          <use
+            href="#corner-flag-cluster"
+            transform="translate(1123, 0) scale(-1, 1)"
+          />
+          <use
+            href="#corner-flag-cluster"
+            transform="translate(0, 794) scale(1, -1)"
+          />
+          <use
+            href="#corner-flag-cluster"
+            transform="translate(1123, 794) scale(-1, -1)"
+          />
 
           {/* 3. Chamfered Gold Border (8-sided polygon with 45 deg corners) */}
           <polygon
-            points="102,20 1021,20 1103,102 1103,692 1021,774 102,774 20,692 20,102"
             fill="none"
+            points="102,20 1021,20 1103,102 1103,692 1021,774 102,774 20,692 20,102"
             stroke="#e5a00d"
             strokeWidth="2.5"
           />
 
           {/* 4. Laurel Garland (Left and Mirrored Right) */}
           <use href="#laurel-left-branch" />
-          <use href="#laurel-left-branch" transform="translate(1123, 0) scale(-1, 1)" />
+          <use
+            href="#laurel-left-branch"
+            transform="translate(1123, 0) scale(-1, 1)"
+          />
         </svg>
 
         {/* =========================================================================
@@ -167,9 +252,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
               {/* Left: ZANU PF Emblem */}
               <div className="flex h-[86px] w-32 items-center justify-center">
                 <img
-                  src="/zanu_pf_emblem.png"
                   alt="ZANU PF Emblem"
                   className="h-[82px] w-auto object-contain"
+                  src="/zanu_pf_emblem.png"
                 />
               </div>
 
@@ -190,8 +275,8 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
                   <div className="h-[3px] w-44 rounded-full bg-gradient-to-r from-[#008738] via-[#FFCE00] via-[#D4121A] to-[#000000]" />
                   <svg
                     className="h-4.5 w-4.5 text-[#f59e0b] drop-shadow-xs"
-                    viewBox="0 0 24 24"
                     fill="currentColor"
+                    viewBox="0 0 24 24"
                   >
                     <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" />
                   </svg>
@@ -202,9 +287,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
               {/* Right: Chitepo School Official Emblem */}
               <div className="flex h-[86px] w-32 items-center justify-center">
                 <img
-                  src="/apple-touch-icon.png"
                   alt="Chitepo School Crest"
                   className="h-[86px] w-auto object-contain"
+                  src="/apple-touch-icon.png"
                 />
               </div>
             </div>
@@ -324,9 +409,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
             <div className="w-58 text-center">
               <div className="relative flex h-14 w-full items-end justify-center">
                 <img
-                  src="/sig_commissar.png"
                   alt="Commissar Signature"
                   className="h-14 w-auto object-contain -mb-1"
+                  src="/sig_commissar.png"
                 />
               </div>
               <div className="h-[1.5px] w-full bg-zinc-900" />
@@ -338,9 +423,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
             {/* Center: Wax Seal Rosette & Zimbabwe Flag Ribbon */}
             <div className="relative -mb-2 flex flex-col items-center">
               <img
-                src="/cert_seal_ribbon.png"
                 alt="Official Wax Seal and Ribbon"
                 className="h-[118px] w-auto object-contain drop-shadow-sm"
+                src="/cert_seal_ribbon.png"
               />
             </div>
 
@@ -348,9 +433,9 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
             <div className="w-58 text-center">
               <div className="relative flex h-14 w-full items-end justify-center">
                 <img
-                  src="/sig_principal.png"
                   alt="Principal Signature"
                   className="h-14 w-auto object-contain -mb-1"
+                  src="/sig_principal.png"
                 />
               </div>
               <div className="h-[1.5px] w-full bg-zinc-900" />
@@ -367,7 +452,7 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
         {/* Optional Discreet Verification QR Code (Security Feature) */}
         {showQrCode && (
           <div className="absolute bottom-5 right-6 z-30 flex flex-col items-center rounded-lg border border-zinc-200 bg-white/95 p-1.5 shadow-sm">
-            <QRCodeCanvas value={qrData} size={44} fgColor="#065f46" />
+            <QRCodeCanvas fgColor="#065f46" size={44} value={qrData} />
             <span className="mt-0.5 text-[7px] font-mono font-bold tracking-tight text-zinc-600">
               SCAN TO VERIFY
             </span>
@@ -390,10 +475,12 @@ export const CertificateA4Preview: React.FC<
 
   React.useEffect(() => {
     const el = containerRef.current;
+
     if (!el) return;
 
     const update = () => {
       const w = el.clientWidth;
+
       if (w > 0) {
         setScale(w / 1123);
       }
@@ -402,11 +489,14 @@ export const CertificateA4Preview: React.FC<
     update();
     if (typeof ResizeObserver === "undefined") {
       window.addEventListener("resize", update);
+
       return () => window.removeEventListener("resize", update);
     }
 
     const observer = new ResizeObserver(update);
+
     observer.observe(el);
+
     return () => observer.disconnect();
   }, []);
 

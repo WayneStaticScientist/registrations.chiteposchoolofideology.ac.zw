@@ -63,7 +63,12 @@ type ActorFilterOption = {
 
 type AuditLogsResponse = {
   data: AuditLogEntry[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   summary: {
     totalMatching: number;
     eventsToday: number;
@@ -113,6 +118,7 @@ function categoryBadgeClass(category: string) {
 function severityDotClass(severity: AuditLogEntry["severity"]) {
   if (severity === "critical") return "bg-rose-500";
   if (severity === "warning") return "bg-amber-500";
+
   return "bg-emerald-500";
 }
 
@@ -121,6 +127,7 @@ function actorLabel(entry: AuditLogEntry) {
   if (entry.actorType === "anonymous") {
     return entry.actorName || entry.actorEmail || "Anonymous";
   }
+
   return entry.actorName || entry.actorEmail || "Unknown user";
 }
 
@@ -129,6 +136,7 @@ function formatValue(val: unknown): string {
   if (typeof val === "boolean") return val ? "Yes" : "No";
   if (Array.isArray(val)) return val.join(", ");
   if (typeof val === "object") return JSON.stringify(val);
+
   return String(val);
 }
 
@@ -137,9 +145,11 @@ function enrollmentIdFromAudit(entry: AuditLogEntry): string | null {
     return entry.targetId;
   }
   const metaId = entry.metadata?.enrollmentId;
+
   if (typeof metaId === "string" && metaId.trim()) {
     return metaId.trim();
   }
+
   return null;
 }
 
@@ -172,7 +182,9 @@ export default function AuditLogsPage() {
   const [actors, setActors] = useState<ActorFilterOption[]>([]);
   const [actions, setActions] = useState<string[]>([]);
   const [inspected, setInspected] = useState<AuditLogEntry | null>(null);
-  const [drawerEnrollmentId, setDrawerEnrollmentId] = useState<string | null>(null);
+  const [drawerEnrollmentId, setDrawerEnrollmentId] = useState<string | null>(
+    null,
+  );
 
   const buildParams = useCallback(() => {
     return {
@@ -196,6 +208,7 @@ export default function AuditLogsPage() {
           limit: 50,
         },
       });
+
       setRows(res.data.data ?? []);
       setPagination(res.data.pagination);
       setSummary(res.data.summary);
@@ -243,9 +256,13 @@ export default function AuditLogsPage() {
   const handleExportCsv = async () => {
     setExportingCsv(true);
     try {
-      const res = await api.get<{ data: AuditLogEntry[] }>("/audit/logs/export", {
-        params: { ...buildParams(), limit: 2000 },
-      });
+      const res = await api.get<{ data: AuditLogEntry[] }>(
+        "/audit/logs/export",
+        {
+          params: { ...buildParams(), limit: 2000 },
+        },
+      );
+
       exportToCsv(
         `Audit_logs_${new Date().toISOString().slice(0, 10)}.csv`,
         [
@@ -302,9 +319,13 @@ export default function AuditLogsPage() {
   const handleExportPdf = async () => {
     setExportingPdf(true);
     try {
-      const res = await api.get<{ data: AuditLogEntry[] }>("/audit/logs/export", {
-        params: { ...buildParams(), limit: 2000 },
-      });
+      const res = await api.get<{ data: AuditLogEntry[] }>(
+        "/audit/logs/export",
+        {
+          params: { ...buildParams(), limit: 2000 },
+        },
+      );
+
       await downloadAuditLogReportPdf(
         (res.data.data ?? []).map((entry) => ({
           createdAt: entry.createdAt,
@@ -341,16 +362,17 @@ export default function AuditLogsPage() {
             System audit logs
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">
-            Immutable record of sign-ins, enrollment approvals and rejections, payment
-            recordings and reversals, fee amendments, certificates, and staff updates.
+            Immutable record of sign-ins, enrollment approvals and rejections,
+            payment recordings and reversals, fee amendments, certificates, and
+            staff updates.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
-            type="button"
-            disabled={loading || summary.totalMatching === 0 || exportingCsv}
-            onClick={() => void handleExportCsv()}
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-bold text-zinc-700 shadow-sm hover:bg-zinc-50 disabled:opacity-50"
+            disabled={loading || summary.totalMatching === 0 || exportingCsv}
+            type="button"
+            onClick={() => void handleExportCsv()}
           >
             {exportingCsv ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -360,10 +382,10 @@ export default function AuditLogsPage() {
             Export CSV
           </button>
           <button
-            type="button"
-            disabled={loading || summary.totalMatching === 0 || exportingPdf}
-            onClick={() => void handleExportPdf()}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-primary/90 disabled:opacity-50"
+            disabled={loading || summary.totalMatching === 0 || exportingPdf}
+            type="button"
+            onClick={() => void handleExportPdf()}
           >
             {exportingPdf ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -383,7 +405,9 @@ export default function AuditLogsPage() {
           <p className="mt-1 text-2xl font-black text-slate-900">
             {summary.totalMatching}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Total matching current filter</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Total matching current filter
+          </p>
         </div>
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-primary">
@@ -405,7 +429,9 @@ export default function AuditLogsPage() {
           <p className="mt-1 text-2xl font-black text-slate-900">
             {summary.loginsToday}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Successful authentications</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Successful authentications
+          </p>
         </div>
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wide text-amber-600">
@@ -414,13 +440,15 @@ export default function AuditLogsPage() {
           <p className="mt-1 text-2xl font-black text-slate-900">
             {summary.failedLoginsToday}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">Invalid credentials attempts</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Invalid credentials attempts
+          </p>
         </div>
       </section>
 
       <form
-        onSubmit={applyFilters}
         className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+        onSubmit={applyFilters}
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-[220px] flex-1">
@@ -429,19 +457,19 @@ export default function AuditLogsPage() {
               size={18}
             />
             <input
-              type="search"
+              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm"
               placeholder="Search actor, summary, target, action, IP, country, city…"
+              type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm"
             />
           </div>
           <div>
             <label className="text-xs font-bold text-zinc-500">Category</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
@@ -453,9 +481,9 @@ export default function AuditLogsPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Action</label>
             <select
+              className="mt-1 block max-w-[13rem] rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={action}
               onChange={(e) => setAction(e.target.value)}
-              className="mt-1 block max-w-[13rem] rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All actions</option>
               {actions.map((a) => (
@@ -468,9 +496,9 @@ export default function AuditLogsPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Severity</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={severity}
               onChange={(e) => setSeverity(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All</option>
               <option value="info">Info</option>
@@ -481,9 +509,9 @@ export default function AuditLogsPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Actor</label>
             <select
+              className="mt-1 block max-w-[14rem] rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={actorId}
               onChange={(e) => setActorId(e.target.value)}
-              className="mt-1 block max-w-[14rem] rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All actors</option>
               <option value="__system__">System / Webhooks</option>
@@ -498,32 +526,32 @@ export default function AuditLogsPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">From</label>
             <input
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             />
           </div>
           <div>
             <label className="text-xs font-bold text-zinc-500">To</label>
             <input
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
             <button
-              type="submit"
               className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white"
+              type="submit"
             >
               Apply
             </button>
             <button
+              className="rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
               type="button"
               onClick={resetFilters}
-              className="rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
             >
               Reset
             </button>
@@ -557,11 +585,12 @@ export default function AuditLogsPage() {
               <tbody className="divide-y divide-zinc-100">
                 {rows.map((row) => {
                   const when = formatExactDateTimeTable(row.createdAt);
+
                   return (
                     <tr
                       key={row._id}
-                      onClick={() => setInspected(row)}
                       className="cursor-pointer align-top hover:bg-zinc-50/80"
+                      onClick={() => setInspected(row)}
                     >
                       <td className="whitespace-nowrap px-4 py-3 text-xs leading-snug text-zinc-700">
                         <span className="flex items-center gap-1.5 font-medium">
@@ -571,14 +600,21 @@ export default function AuditLogsPage() {
                           {when.date}
                         </span>
                         {when.time ? (
-                          <span className="block pl-3.5 text-zinc-500">{when.time}</span>
+                          <span className="block pl-3.5 text-zinc-500">
+                            {when.time}
+                          </span>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{actorLabel(row)}</p>
-                        {row.actorEmail && row.actorEmail !== actorLabel(row) && (
-                          <p className="text-xs text-zinc-500">{row.actorEmail}</p>
-                        )}
+                        <p className="font-semibold text-slate-900">
+                          {actorLabel(row)}
+                        </p>
+                        {row.actorEmail &&
+                          row.actorEmail !== actorLabel(row) && (
+                            <p className="text-xs text-zinc-500">
+                              {row.actorEmail}
+                            </p>
+                          )}
                         {row.actorRoles && row.actorRoles.length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-1">
                             {row.actorRoles.map((r) => (
@@ -609,7 +645,9 @@ export default function AuditLogsPage() {
                               {row.targetLabel || row.targetId}
                             </span>
                             {row.targetType ? (
-                              <span className="text-zinc-400">{row.targetType}</span>
+                              <span className="text-zinc-400">
+                                {row.targetType}
+                              </span>
                             ) : null}
                           </>
                         ) : (
@@ -628,9 +666,14 @@ export default function AuditLogsPage() {
                       <td className="whitespace-nowrap px-4 py-3 text-xs">
                         {row.city || row.country ? (
                           <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                            <MapPin size={12} className="shrink-0 text-primary" />
+                            <MapPin
+                              className="shrink-0 text-primary"
+                              size={12}
+                            />
                             <span>
-                              {[row.city, row.country].filter(Boolean).join(", ")}
+                              {[row.city, row.country]
+                                .filter(Boolean)
+                                .join(", ")}
                             </span>
                           </div>
                         ) : (
@@ -642,12 +685,12 @@ export default function AuditLogsPage() {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <button
+                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             setInspected(row);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
                         >
                           <Eye size={13} />
                           View
@@ -665,22 +708,23 @@ export default function AuditLogsPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <p className="text-zinc-500">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} events)
+            Page {pagination.page} of {pagination.totalPages} (
+            {pagination.total} events)
           </p>
           <div className="flex gap-2">
             <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page <= 1}
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Previous
             </button>
             <button
-              type="button"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page >= pagination.totalPages}
+              type="button"
+              onClick={() => setPage((p) => p + 1)}
             >
               Next
             </button>
@@ -694,15 +738,15 @@ export default function AuditLogsPage() {
           role="presentation"
         >
           <button
-            type="button"
             aria-label="Close audit event inspector"
             className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+            type="button"
             onClick={() => setInspected(null)}
           />
           <div
+            aria-modal="true"
             className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             role="dialog"
-            aria-modal="true"
           >
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-6 py-4">
               <div>
@@ -724,9 +768,9 @@ export default function AuditLogsPage() {
                 </p>
               </div>
               <button
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 type="button"
                 onClick={() => setInspected(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
               >
                 <X size={20} />
               </button>
@@ -735,10 +779,16 @@ export default function AuditLogsPage() {
             <div className="flex-1 space-y-5 overflow-y-auto p-6 text-sm">
               <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-bold uppercase text-slate-400">Actor</p>
-                  <p className="font-semibold text-slate-900">{actorLabel(inspected)}</p>
+                  <p className="text-xs font-bold uppercase text-slate-400">
+                    Actor
+                  </p>
+                  <p className="font-semibold text-slate-900">
+                    {actorLabel(inspected)}
+                  </p>
                   {inspected.actorEmail ? (
-                    <p className="text-xs text-slate-600">{inspected.actorEmail}</p>
+                    <p className="text-xs text-slate-600">
+                      {inspected.actorEmail}
+                    </p>
                   ) : null}
                   <p className="mt-0.5 text-xs text-slate-500">
                     Type: {inspected.actorType}
@@ -748,7 +798,9 @@ export default function AuditLogsPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase text-slate-400">Target</p>
+                  <p className="text-xs font-bold uppercase text-slate-400">
+                    Target
+                  </p>
                   <p className="font-semibold text-slate-900">
                     {inspected.targetLabel || "—"}
                   </p>
@@ -758,13 +810,14 @@ export default function AuditLogsPage() {
                   </p>
                   {enrollmentIdFromAudit(inspected) && (
                     <button
+                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                       type="button"
                       onClick={() => {
                         const enrId = enrollmentIdFromAudit(inspected);
+
                         setInspected(null);
                         if (enrId) setDrawerEnrollmentId(enrId);
                       }}
-                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                     >
                       Open student record
                       <ExternalLink size={12} />
@@ -796,7 +849,9 @@ export default function AuditLogsPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="font-bold uppercase text-slate-400">IP address</p>
+                  <p className="font-bold uppercase text-slate-400">
+                    IP address
+                  </p>
                   <p className="mt-0.5 font-mono text-slate-700">
                     {inspected.ipAddress || "—"}
                   </p>
@@ -808,7 +863,9 @@ export default function AuditLogsPage() {
                   </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <p className="font-bold uppercase text-slate-400">User-Agent</p>
+                  <p className="font-bold uppercase text-slate-400">
+                    User-Agent
+                  </p>
                   <p className="mt-0.5 break-all text-slate-600">
                     {inspected.userAgent || "—"}
                   </p>
@@ -849,29 +906,30 @@ export default function AuditLogsPage() {
                 </div>
               )}
 
-              {inspected.metadata && Object.keys(inspected.metadata).length > 0 && (
-                <div>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-                    Metadata
-                  </h3>
-                  <div className="overflow-hidden rounded-xl border border-slate-200">
-                    <table className="w-full text-left text-xs">
-                      <tbody className="divide-y divide-slate-100">
-                        {Object.entries(inspected.metadata).map(([k, v]) => (
-                          <tr key={k}>
-                            <td className="w-44 bg-slate-50 px-3 py-2 font-mono font-semibold text-slate-600">
-                              {k}
-                            </td>
-                            <td className="break-all px-3 py-2 text-slate-800">
-                              {formatValue(v)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+              {inspected.metadata &&
+                Object.keys(inspected.metadata).length > 0 && (
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                      Metadata
+                    </h3>
+                    <div className="overflow-hidden rounded-xl border border-slate-200">
+                      <table className="w-full text-left text-xs">
+                        <tbody className="divide-y divide-slate-100">
+                          {Object.entries(inspected.metadata).map(([k, v]) => (
+                            <tr key={k}>
+                              <td className="w-44 bg-slate-50 px-3 py-2 font-mono font-semibold text-slate-600">
+                                {k}
+                              </td>
+                              <td className="break-all px-3 py-2 text-slate-800">
+                                {formatValue(v)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
             </div>
           </div>
         </div>

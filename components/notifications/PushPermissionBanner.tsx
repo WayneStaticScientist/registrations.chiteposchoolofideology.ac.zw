@@ -14,6 +14,7 @@ export default function PushPermissionBanner() {
   const syncStatus = () => {
     if (typeof window === "undefined" || !("Notification" in window)) {
       setPermState("unsupported");
+
       return;
     }
     setPermState(Notification.permission);
@@ -23,8 +24,10 @@ export default function PushPermissionBanner() {
     syncStatus();
     const onFocus = () => syncStatus();
     const onPushChanged = () => syncStatus();
+
     window.addEventListener("focus", onFocus);
     window.addEventListener("notifications:push-status", onPushChanged);
+
     return () => {
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("notifications:push-status", onPushChanged);
@@ -41,6 +44,7 @@ export default function PushPermissionBanner() {
       const res = await registerFcmPushToken(registerFcmToken, {
         promptPermission: true,
       });
+
       setPermState(res.status);
       window.dispatchEvent(new Event("notifications:push-status"));
     } finally {
@@ -72,9 +76,11 @@ export default function PushPermissionBanner() {
           <p className="font-medium leading-snug">
             {isDenied ? (
               <>
-                <strong className="font-bold">Push notifications are blocked.</strong>{" "}
-                Allow Notifications in your browser&apos;s site permissions so you
-                receive real-time administrative updates.
+                <strong className="font-bold">
+                  Push notifications are blocked.
+                </strong>{" "}
+                Allow Notifications in your browser&apos;s site permissions so
+                you receive real-time administrative updates.
               </>
             ) : (
               <>
@@ -91,19 +97,19 @@ export default function PushPermissionBanner() {
         <div className="flex items-center gap-2">
           {isDenied ? (
             <button
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100/60"
               type="button"
               onClick={syncStatus}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100/60"
             >
               <RefreshCw size={12} />
               Recheck
             </button>
           ) : (
             <button
-              type="button"
-              disabled={enabling}
-              onClick={() => void handleEnable()}
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-amber-600 disabled:opacity-50"
+              disabled={enabling}
+              type="button"
+              onClick={() => void handleEnable()}
             >
               <BellRing size={13} />
               {enabling ? "Enabling..." : "Enable Notifications"}
@@ -111,10 +117,10 @@ export default function PushPermissionBanner() {
           )}
 
           <button
-            type="button"
-            onClick={() => setDismissed(true)}
             aria-label="Dismiss warning"
             className="rounded-lg p-1 text-slate-400 hover:bg-black/5 hover:text-slate-700"
+            type="button"
+            onClick={() => setDismissed(true)}
           >
             <X size={15} />
           </button>

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Briefcase, Plus, Search } from "lucide-react";
 import { Spinner } from "@heroui/spinner";
+
 import api from "@/services/api";
 
 type StaffPermission = "admin" | "lecturer";
@@ -34,23 +35,29 @@ const emptyForm: FormState = {
 };
 
 function staffRolesFromEmployee(emp: Employee): StaffPermission[] {
-  const fromArray = emp.roles?.filter((r) => r === "admin" || r === "lecturer") ?? [];
+  const fromArray =
+    emp.roles?.filter((r) => r === "admin" || r === "lecturer") ?? [];
+
   if (fromArray.length > 0) return fromArray;
+
   return emp.role === "admin" ? ["admin"] : ["lecturer"];
 }
 
-function permissionsToRoles(permissions: Record<StaffPermission, boolean>): StaffPermission[] {
+function permissionsToRoles(
+  permissions: Record<StaffPermission, boolean>,
+): StaffPermission[] {
   const roles: StaffPermission[] = [];
+
   if (permissions.admin) roles.push("admin");
   if (permissions.lecturer) roles.push("lecturer");
+
   return roles;
 }
 
 function formatRolesLabel(roles: StaffPermission[]): string {
   if (roles.length === 0) return "—";
-  return roles
-    .map((r) => (r === "admin" ? "Admin" : "Lecturer"))
-    .join(" + ");
+
+  return roles.map((r) => (r === "admin" ? "Admin" : "Lecturer")).join(" + ");
 }
 
 export default function EmployeesPage() {
@@ -70,6 +77,7 @@ export default function EmployeesPage() {
   const fetchEmployees = async () => {
     try {
       const res = await api.get("/users/admin/employees");
+
       if (res.data?.data) {
         setEmployees(res.data.data);
       }
@@ -86,7 +94,9 @@ export default function EmployeesPage() {
 
   const filteredEmployees = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+
     if (!q) return employees;
+
     return employees.filter(
       (emp) =>
         emp.firstName?.toLowerCase().includes(q) ||
@@ -110,6 +120,7 @@ export default function EmployeesPage() {
 
   const openEditForm = (emp: Employee) => {
     const roles = staffRolesFromEmployee(emp);
+
     setEditingId(emp._id);
     setFormData({
       firstName: emp.firstName ?? "",
@@ -133,6 +144,7 @@ export default function EmployeesPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -153,9 +165,11 @@ export default function EmployeesPage() {
     setSuccess("");
 
     const roles = permissionsToRoles(formData.permissions);
+
     if (roles.length === 0) {
       setError("Select at least one permission: Admin and/or Lecturer.");
       setIsSubmitting(false);
+
       return;
     }
 
@@ -169,6 +183,7 @@ export default function EmployeesPage() {
 
       if (isEditing && editingId) {
         const payload: Record<string, unknown> = { ...basePayload };
+
         if (formData.password.trim()) {
           payload.password = formData.password;
         }
@@ -187,6 +202,7 @@ export default function EmployeesPage() {
       setTimeout(() => setShowForm(false), 1500);
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setError(axiosErr.response?.data?.error || "Network error occurred.");
     } finally {
       setIsSubmitting(false);
@@ -196,7 +212,7 @@ export default function EmployeesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Spinner size="lg" color="success" />
+        <Spinner color="success" size="lg" />
       </div>
     );
   }
@@ -213,9 +229,11 @@ export default function EmployeesPage() {
           </p>
         </div>
         <button
-          type="button"
-          onClick={() => (showForm && !isEditing ? handleCancelForm() : openCreateForm())}
           className="flex items-center gap-2 bg-zinc-900 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-zinc-800 transition-colors shadow-lg"
+          type="button"
+          onClick={() =>
+            showForm && !isEditing ? handleCancelForm() : openCreateForm()
+          }
         >
           <Plus size={20} /> {showForm && !isEditing ? "Cancel" : "Add Staff"}
         </button>
@@ -234,9 +252,9 @@ export default function EmployeesPage() {
             </div>
             {isEditing && (
               <button
+                className="text-sm font-semibold text-zinc-500 hover:text-zinc-800"
                 type="button"
                 onClick={handleCancelForm}
-                className="text-sm font-semibold text-zinc-500 hover:text-zinc-800"
               >
                 Cancel edit
               </button>
@@ -255,39 +273,45 @@ export default function EmployeesPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700">First Name</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  First Name
+                </label>
                 <input
-                  type="text"
                   required
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                   name="firstName"
+                  type="text"
                   value={formData.firstName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700">Last Name</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  Last Name
+                </label>
                 <input
-                  type="text"
                   required
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                   name="lastName"
+                  type="text"
                   value={formData.lastName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-bold text-zinc-700">Email Address</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  Email Address
+                </label>
                 <input
-                  type="email"
                   required
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                   name="email"
+                  type="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2">
@@ -295,51 +319,58 @@ export default function EmployeesPage() {
                   Password{isEditing ? " (leave blank to keep current)" : ""}
                 </label>
                 <input
-                  type="password"
-                  required={!isEditing}
+                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                   minLength={6}
                   name="password"
+                  required={!isEditing}
+                  type="password"
                   value={formData.password}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-zinc-50 border border-zinc-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
-                <label className="text-sm font-bold text-zinc-700">Permissions</label>
+                <label className="text-sm font-bold text-zinc-700">
+                  Permissions
+                </label>
                 <p className="text-xs text-zinc-500 mb-2">
-                  Staff can be admin only, lecturer only, or both (common for institution leads).
+                  Staff can be admin only, lecturer only, or both (common for
+                  institution leads).
                 </p>
                 <div className="flex gap-4">
                   <button
+                    className={`flex-1 flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${formData.permissions.admin ? "border-emerald-500 bg-emerald-50/50" : "border-zinc-200 bg-zinc-50 hover:border-zinc-300"}`}
                     type="button"
                     onClick={() => togglePermission("admin")}
-                    className={`flex-1 flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${formData.permissions.admin ? "border-emerald-500 bg-emerald-50/50" : "border-zinc-200 bg-zinc-50 hover:border-zinc-300"}`}
                   >
                     <input
-                      type="checkbox"
                       readOnly
                       checked={formData.permissions.admin}
                       className="w-5 h-5 accent-emerald-600 pointer-events-none"
+                      type="checkbox"
                     />
                     <div>
                       <p className="font-bold text-zinc-900">Administrator</p>
-                      <p className="text-xs text-zinc-500">Registrations portal & fees</p>
+                      <p className="text-xs text-zinc-500">
+                        Registrations portal & fees
+                      </p>
                     </div>
                   </button>
                   <button
+                    className={`flex-1 flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${formData.permissions.lecturer ? "border-emerald-500 bg-emerald-50/50" : "border-zinc-200 bg-zinc-50 hover:border-zinc-300"}`}
                     type="button"
                     onClick={() => togglePermission("lecturer")}
-                    className={`flex-1 flex items-center gap-3 p-4 rounded-xl border-2 text-left transition-all ${formData.permissions.lecturer ? "border-emerald-500 bg-emerald-50/50" : "border-zinc-200 bg-zinc-50 hover:border-zinc-300"}`}
                   >
                     <input
-                      type="checkbox"
                       readOnly
                       checked={formData.permissions.lecturer}
                       className="w-5 h-5 accent-emerald-600 pointer-events-none"
+                      type="checkbox"
                     />
                     <div>
                       <p className="font-bold text-zinc-900">Lecturer</p>
-                      <p className="text-xs text-zinc-500">Courses, live sessions, content</p>
+                      <p className="text-xs text-zinc-500">
+                        Courses, live sessions, content
+                      </p>
                     </div>
                   </button>
                 </div>
@@ -348,9 +379,9 @@ export default function EmployeesPage() {
 
             <div className="flex justify-end pt-4">
               <button
-                type="submit"
-                disabled={isSubmitting}
                 className={`px-8 py-3 bg-emerald-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100 ${isSubmitting ? "opacity-70 cursor-not-allowed" : ""}`}
+                disabled={isSubmitting}
+                type="submit"
               >
                 {isSubmitting
                   ? "Processing..."
@@ -367,13 +398,16 @@ export default function EmployeesPage() {
         <div className="p-6 border-b border-zinc-100 flex justify-between items-center bg-zinc-50/50">
           <h3 className="font-bold text-lg text-zinc-800">Current Directory</h3>
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 text-zinc-400" size={16} />
+            <Search
+              className="absolute left-3 top-2.5 text-zinc-400"
+              size={16}
+            />
             <input
-              type="text"
+              className="pl-10 pr-4 py-2 bg-white border border-zinc-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-64"
               placeholder="Search staff..."
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white border border-zinc-200 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none w-64"
             />
           </div>
         </div>
@@ -390,7 +424,10 @@ export default function EmployeesPage() {
             <tbody className="divide-y divide-zinc-100">
               {filteredEmployees.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-12 text-center text-zinc-500">
+                  <td
+                    className="px-6 py-12 text-center text-zinc-500"
+                    colSpan={4}
+                  >
                     {employees.length === 0
                       ? "No employees found. Add your first staff member above."
                       : "No staff match your search."}
@@ -398,7 +435,10 @@ export default function EmployeesPage() {
                 </tr>
               ) : (
                 filteredEmployees.map((emp) => (
-                  <tr key={emp._id} className="hover:bg-zinc-50/80 transition-colors">
+                  <tr
+                    key={emp._id}
+                    className="hover:bg-zinc-50/80 transition-colors"
+                  >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center uppercase">
@@ -410,13 +450,16 @@ export default function EmployeesPage() {
                             {emp.firstName} {emp.lastName}
                           </div>
                           <div className="text-xs text-zinc-500">
-                            Joined {new Date(emp.createdAt).toLocaleDateString()}
+                            Joined{" "}
+                            {new Date(emp.createdAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-zinc-700">{emp.email}</div>
+                      <div className="text-sm font-medium text-zinc-700">
+                        {emp.email}
+                      </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-1.5">
@@ -439,9 +482,9 @@ export default function EmployeesPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <button
+                        className="text-emerald-600 hover:text-emerald-800 font-semibold text-sm"
                         type="button"
                         onClick={() => openEditForm(emp)}
-                        className="text-emerald-600 hover:text-emerald-800 font-semibold text-sm"
                       >
                         Edit
                       </button>

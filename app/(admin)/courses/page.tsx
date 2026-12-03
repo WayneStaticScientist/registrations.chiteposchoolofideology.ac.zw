@@ -118,6 +118,7 @@ export default function AdminCoursesPage() {
     setLoading(true);
     try {
       const res = await getAcademicCourses();
+
       setCourses(res.courses ?? []);
     } catch {
       setCourses([]);
@@ -200,11 +201,14 @@ export default function AdminCoursesPage() {
     setFormError("");
     if (!code.trim() || !title.trim()) {
       setFormError("Course code and title are required.");
+
       return;
     }
     const invalidDoc = requiredDocuments.find((d) => !d.label.trim());
+
     if (invalidDoc) {
       setFormError("Every enrollment document requirement needs a label.");
+
       return;
     }
 
@@ -241,9 +245,8 @@ export default function AdminCoursesPage() {
       await loadCourses();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
-      setFormError(
-        axiosErr.response?.data?.error || "Failed to save course.",
-      );
+
+      setFormError(axiosErr.response?.data?.error || "Failed to save course.");
     } finally {
       setSaving(false);
     }
@@ -262,13 +265,16 @@ export default function AdminCoursesPage() {
       await loadCourses();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Could not delete course.");
     }
   };
 
   const filtered = courses.filter((c) => {
     const q = search.trim().toLowerCase();
+
     if (!q) return true;
+
     return (
       c.title.toLowerCase().includes(q) ||
       c.code.toLowerCase().includes(q) ||
@@ -299,9 +305,9 @@ export default function AdminCoursesPage() {
         </div>
 
         <button
+          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90"
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90"
         >
           <Plus size={18} />
           Create course
@@ -314,11 +320,11 @@ export default function AdminCoursesPage() {
           size={18}
         />
         <input
-          type="search"
+          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           placeholder="Search courses by title or code…"
+          type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary/30"
         />
       </div>
 
@@ -330,7 +336,9 @@ export default function AdminCoursesPage() {
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <BookOpen className="mx-auto mb-3 h-10 w-10 text-slate-300" />
           <h2 className="text-lg font-bold text-slate-700">
-            {courses.length === 0 ? "No courses created yet" : "No matching courses"}
+            {courses.length === 0
+              ? "No courses created yet"
+              : "No matching courses"}
           </h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">
             {courses.length === 0
@@ -339,9 +347,9 @@ export default function AdminCoursesPage() {
           </p>
           {courses.length === 0 && (
             <button
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90"
               type="button"
               onClick={openCreateModal}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90"
             >
               <Plus size={16} />
               Create course
@@ -353,6 +361,7 @@ export default function AdminCoursesPage() {
           {filtered.map((course) => {
             const expanded = Boolean(expandedIds[course._id]);
             const docReqs = course.requiredDocuments ?? [];
+
             return (
               <div
                 key={course._id}
@@ -371,7 +380,9 @@ export default function AdminCoursesPage() {
                             : "bg-slate-100 text-slate-500"
                         }`}
                       >
-                        {course.isActive ? "Active for applications" : "Inactive"}
+                        {course.isActive
+                          ? "Active for applications"
+                          : "Inactive"}
                       </span>
                       <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                         <Layers size={12} />
@@ -384,7 +395,9 @@ export default function AdminCoursesPage() {
                       {course.title}
                     </h2>
                     {course.description && (
-                      <p className="text-sm text-slate-600">{course.description}</p>
+                      <p className="text-sm text-slate-600">
+                        {course.description}
+                      </p>
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -432,6 +445,7 @@ export default function AdminCoursesPage() {
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <button
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
                       type="button"
                       onClick={() =>
                         setExpandedIds((prev) => ({
@@ -439,7 +453,6 @@ export default function AdminCoursesPage() {
                           [course._id]: !prev[course._id],
                         }))
                       }
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
                     >
                       {expanded ? (
                         <>
@@ -454,18 +467,18 @@ export default function AdminCoursesPage() {
                       )}
                     </button>
                     <button
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                       type="button"
                       onClick={() => openEditModal(course)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                     >
                       <Pencil size={14} />
                       Edit
                     </button>
                     <button
-                      type="button"
-                      onClick={() => void handleDelete(course)}
                       className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-2 text-slate-400 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                       title="Delete course"
+                      type="button"
+                      onClick={() => void handleDelete(course)}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -530,8 +543,8 @@ export default function AdminCoursesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
-            onClick={() => !saving && setModalOpen(false)}
             role="presentation"
+            onClick={() => !saving && setModalOpen(false)}
           />
           <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
             <div className="mb-5 flex items-center justify-between">
@@ -545,10 +558,10 @@ export default function AdminCoursesPage() {
                 </p>
               </div>
               <button
-                type="button"
-                disabled={saving}
-                onClick={() => setModalOpen(false)}
                 className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                disabled={saving}
+                type="button"
+                onClick={() => setModalOpen(false)}
               >
                 <X size={20} />
               </button>
@@ -560,7 +573,7 @@ export default function AdminCoursesPage() {
               </div>
             )}
 
-            <form onSubmit={handleSave} className="space-y-5 text-sm">
+            <form className="space-y-5 text-sm" onSubmit={handleSave}>
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block">
                   <span className="mb-1 block font-bold text-slate-700">
@@ -568,11 +581,11 @@ export default function AdminCoursesPage() {
                   </span>
                   <input
                     required
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 uppercase outline-none focus:border-primary focus:bg-white"
+                    placeholder="e.g. BOC101"
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    placeholder="e.g. BOC101"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 uppercase outline-none focus:border-primary focus:bg-white"
                   />
                 </label>
 
@@ -582,11 +595,11 @@ export default function AdminCoursesPage() {
                   </span>
                   <input
                     required
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white"
+                    placeholder="e.g. Basic Orientation Course"
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g. Basic Orientation Course"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white"
                   />
                 </label>
               </div>
@@ -596,25 +609,25 @@ export default function AdminCoursesPage() {
                   Description
                 </span>
                 <textarea
+                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white"
+                  placeholder="Overview of what this course covers..."
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Overview of what this course covers..."
-                  className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 outline-none focus:border-primary focus:bg-white"
                 />
               </label>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-1.5 font-bold text-slate-700">
-                    <Tag size={14} className="text-amber-600" />
+                    <Tag className="text-amber-600" size={14} />
                     Prerequisite Course Tags
                   </span>
                   {selectedPrereqIds.length > 0 && (
                     <button
+                      className="text-xs font-semibold text-slate-500 hover:text-rose-600"
                       type="button"
                       onClick={() => setSelectedPrereqIds([])}
-                      className="text-xs font-semibold text-slate-500 hover:text-rose-600"
                     >
                       Clear tags
                     </button>
@@ -633,16 +646,17 @@ export default function AdminCoursesPage() {
                   <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
                     {availablePrereqs.map((c) => {
                       const selected = selectedPrereqIds.includes(c._id);
+
                       return (
                         <button
                           key={c._id}
-                          type="button"
-                          onClick={() => togglePrereq(c._id)}
                           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all ${
                             selected
                               ? "border-amber-400 bg-amber-100 text-amber-900 shadow-2xs"
                               : "border-slate-200 bg-white text-slate-600 hover:border-primary/40"
                           }`}
+                          type="button"
+                          onClick={() => togglePrereq(c._id)}
                         >
                           <span>
                             {c.code} — {c.title}
@@ -659,14 +673,14 @@ export default function AdminCoursesPage() {
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                 <div>
                   <span className="flex items-center gap-1.5 font-bold text-slate-800">
-                    <FileCheck2 size={15} className="text-primary" />
+                    <FileCheck2 className="text-primary" size={15} />
                     Enrollment Document Uploads
                   </span>
                   <p className="mt-0.5 text-xs text-slate-500">
                     Add document slots applicants must upload when applying for
                     this course (e.g. Government ID, ZANU PF Card, Certificate
-                    1–2, Academic Results 1–3 with custom labels like &ldquo;Grade 7
-                    Results&rdquo;).
+                    1–2, Academic Results 1–3 with custom labels like
+                    &ldquo;Grade 7 Results&rdquo;).
                   </p>
                 </div>
 
@@ -674,9 +688,9 @@ export default function AdminCoursesPage() {
                   {DOC_PRESETS.map((preset) => (
                     <button
                       key={preset.buttonText}
+                      className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-white px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                       type="button"
                       onClick={() => addDocumentRequirement(preset)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-white px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                     >
                       <Plus size={12} />
                       {preset.buttonText}
@@ -701,14 +715,14 @@ export default function AdminCoursesPage() {
                             Label shown to applicant
                           </label>
                           <input
-                            type="text"
                             required
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-primary focus:bg-white"
+                            placeholder="e.g. Grade 7 Results"
+                            type="text"
                             value={doc.label}
                             onChange={(e) =>
                               updateDocReq(idx, { label: e.target.value })
                             }
-                            placeholder="e.g. Grade 7 Results"
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-primary focus:bg-white"
                           />
                         </div>
 
@@ -717,13 +731,13 @@ export default function AdminCoursesPage() {
                             Max files
                           </label>
                           <select
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
                             value={doc.maxFiles}
                             onChange={(e) =>
                               updateDocReq(idx, {
                                 maxFiles: Number(e.target.value),
                               })
                             }
-                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-primary"
                           >
                             {[1, 2, 3, 4, 5].map((n) => (
                               <option key={n} value={n}>
@@ -735,21 +749,21 @@ export default function AdminCoursesPage() {
 
                         <label className="flex items-center gap-1.5 pt-3 text-xs font-semibold text-slate-700 sm:pt-4">
                           <input
-                            type="checkbox"
                             checked={doc.required}
+                            className="h-3.5 w-3.5 accent-primary"
+                            type="checkbox"
                             onChange={(e) =>
                               updateDocReq(idx, { required: e.target.checked })
                             }
-                            className="h-3.5 w-3.5 accent-primary"
                           />
                           Required
                         </label>
 
                         <button
-                          type="button"
-                          onClick={() => removeDocReq(idx)}
                           className="self-end rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 sm:mt-4"
                           title="Remove document requirement"
+                          type="button"
+                          onClick={() => removeDocReq(idx)}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -761,27 +775,27 @@ export default function AdminCoursesPage() {
 
               <label className="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-700">
                 <input
-                  type="checkbox"
                   checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
                   className="h-4 w-4 accent-primary"
+                  type="checkbox"
+                  onChange={(e) => setIsActive(e.target.checked)}
                 />
                 Accepting applications (visible on public enrollment form)
               </label>
 
               <div className="flex justify-end gap-3 pt-3">
                 <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => setModalOpen(false)}
                   className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                  disabled={saving}
+                  type="button"
+                  onClick={() => setModalOpen(false)}
                 >
                   Cancel
                 </button>
                 <button
-                  type="submit"
-                  disabled={saving}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+                  disabled={saving}
+                  type="submit"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                   {editingCourse ? "Save Changes" : "Create Course"}

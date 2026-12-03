@@ -156,6 +156,7 @@ function formatAuditValue(val: unknown): string {
   if (typeof val === "boolean") return val ? "Yes" : "No";
   if (Array.isArray(val)) return val.join(", ");
   if (typeof val === "object") return JSON.stringify(val);
+
   return String(val);
 }
 
@@ -173,16 +174,19 @@ export function EnrollmentDetailDrawer({
   const [loading, setLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [reverifyingId, setReverifyingId] = useState<string | null>(null);
-  const [reverseTarget, setReverseTarget] = useState<ReversiblePaymentTarget | null>(
-    null,
-  );
+  const [reverseTarget, setReverseTarget] =
+    useState<ReversiblePaymentTarget | null>(null);
   const [paymentBanner, setPaymentBanner] = useState<string>("");
-  const [expandedAuditIds, setExpandedAuditIds] = useState<Record<string, boolean>>({});
+  const [expandedAuditIds, setExpandedAuditIds] = useState<
+    Record<string, boolean>
+  >({});
   const [editingDetails, setEditingDetails] = useState(false);
   const [savingDetails, setSavingDetails] = useState(false);
   const [editError, setEditError] = useState("");
   const [editSuccess, setEditSuccess] = useState("");
-  const [previewDoc, setPreviewDoc] = useState<EnrollmentDocumentItem | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<EnrollmentDocumentItem | null>(
+    null,
+  );
   const [editForm, setEditForm] = useState({
     firstName: "",
     lastName: "",
@@ -201,9 +205,12 @@ export function EnrollmentDetailDrawer({
       const [detailRes, auditRes] = await Promise.all([
         api.get(`/enrollments/admin/${enrollmentId}/detail`),
         api
-          .get<{ data: AuditTimelineItem[] }>(`/audit/entity/Enrollment/${enrollmentId}`)
+          .get<{
+            data: AuditTimelineItem[];
+          }>(`/audit/entity/Enrollment/${enrollmentId}`)
           .catch(() => ({ data: { data: [] } })),
       ]);
+
       setDetail(detailRes.data.data);
       setTimeline(auditRes.data?.data ?? []);
     } catch (e) {
@@ -246,8 +253,10 @@ export function EnrollmentDetailDrawer({
     setEditSuccess("");
 
     const trimmedPassword = editForm.password.trim();
+
     if (trimmedPassword.length > 0 && trimmedPassword.length < 6) {
       setEditError("Password must be at least 6 characters.");
+
       return;
     }
 
@@ -268,6 +277,7 @@ export function EnrollmentDetailDrawer({
         `/enrollments/admin/${enrollmentId}/details`,
         payload,
       );
+
       setEditingDetails(false);
       setEditSuccess(
         res.data?.passwordUpdated
@@ -278,6 +288,7 @@ export function EnrollmentDetailDrawer({
       await load();
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       setEditError(
         axiosErr.response?.data?.error || "Failed to update student details.",
       );
@@ -296,6 +307,7 @@ export function EnrollmentDetailDrawer({
       if (status === "rejected") onClose();
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Failed to update status.");
     } finally {
       setIsUpdating(false);
@@ -312,6 +324,7 @@ export function EnrollmentDetailDrawer({
         balanceCredited?: boolean;
       }>(`/payments/admin/${p._id}/reverify`);
       const { newStatus, paynowStatus, balanceCredited } = res.data;
+
       setPaymentBanner(
         newStatus === "paid"
           ? `${p.reference}: confirmed via Paynow${balanceCredited ? " and balance updated" : ""}.`
@@ -321,6 +334,7 @@ export function EnrollmentDetailDrawer({
       await load();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setPaymentBanner(
         axiosErr.response?.data?.error || `Could not re-verify ${p.reference}.`,
       );
@@ -371,13 +385,15 @@ export function EnrollmentDetailDrawer({
             <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               Enrollment record
             </p>
-            <h2 className="text-xl font-bold text-slate-900">{studentName || "…"}</h2>
+            <h2 className="text-xl font-bold text-slate-900">
+              {studentName || "…"}
+            </h2>
           </div>
           <button
+            aria-label="Close"
+            className="rounded-full p-2 text-slate-500 hover:bg-slate-100"
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-slate-500 hover:bg-slate-100"
-            aria-label="Close"
           >
             <X size={22} />
           </button>
@@ -389,7 +405,9 @@ export function EnrollmentDetailDrawer({
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : !detail ? (
-            <p className="text-center text-slate-500">Could not load enrollment detail.</p>
+            <p className="text-center text-slate-500">
+              Could not load enrollment detail.
+            </p>
           ) : (
             <>
               <section className="space-y-4">
@@ -402,18 +420,21 @@ export function EnrollmentDetailDrawer({
                     </span>
                     <span className="text-xs text-slate-500">
                       Applied{" "}
-                      {new Date(detail.enrollment.createdAt).toLocaleDateString(undefined, {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
+                      {new Date(detail.enrollment.createdAt).toLocaleDateString(
+                        undefined,
+                        {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        },
+                      )}
                     </span>
                   </div>
                   {!editingDetails && (
                     <button
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                       type="button"
                       onClick={startEditDetails}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       Edit details
@@ -429,20 +450,20 @@ export function EnrollmentDetailDrawer({
 
                 {editingDetails ? (
                   <form
-                    onSubmit={handleSaveDetails}
                     className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                    onSubmit={handleSaveDetails}
                   >
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         Update Student Particulars
                       </h4>
                       <button
+                        className="text-xs font-semibold text-slate-500 hover:text-slate-800"
                         type="button"
                         onClick={() => {
                           setEditingDetails(false);
                           setEditError("");
                         }}
-                        className="text-xs font-semibold text-slate-500 hover:text-slate-800"
                       >
                         Cancel
                       </button>
@@ -461,11 +482,14 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.firstName}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, firstName: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              firstName: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -474,11 +498,14 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.lastName}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, lastName: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              lastName: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -487,11 +514,14 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm uppercase text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.nationalId}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, nationalId: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              nationalId: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm uppercase text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -500,12 +530,15 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           type="email"
                           value={editForm.email}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, email: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              email: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -514,11 +547,14 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.phoneNumber}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, phoneNumber: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              phoneNumber: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -527,6 +563,7 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.countryOfResidence}
                           onChange={(e) =>
                             setEditForm((f) => ({
@@ -534,7 +571,6 @@ export function EnrollmentDetailDrawer({
                               countryOfResidence: e.target.value,
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -543,11 +579,11 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.city}
                           onChange={(e) =>
                             setEditForm((f) => ({ ...f, city: e.target.value }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div>
@@ -556,11 +592,14 @@ export function EnrollmentDetailDrawer({
                         </label>
                         <input
                           required
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                           value={editForm.birthCity}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, birthCity: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              birthCity: e.target.value,
+                            }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                       <div className="sm:col-span-2">
@@ -569,39 +608,42 @@ export function EnrollmentDetailDrawer({
                           New portal password
                         </label>
                         <input
-                          type="password"
+                          autoComplete="new-password"
+                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 focus:border-emerald-500 focus:outline-none"
                           disabled={!detail.performance.hasStudentAccount}
-                          value={editForm.password}
-                          onChange={(e) =>
-                            setEditForm((f) => ({ ...f, password: e.target.value }))
-                          }
                           placeholder={
                             detail.performance.hasStudentAccount
                               ? "Leave blank to keep existing password (min 6 chars)"
                               : "Student does not have a portal account yet"
                           }
-                          autoComplete="new-password"
-                          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                          type="password"
+                          value={editForm.password}
+                          onChange={(e) =>
+                            setEditForm((f) => ({
+                              ...f,
+                              password: e.target.value,
+                            }))
+                          }
                         />
                       </div>
                     </div>
 
                     <div className="flex items-center justify-end gap-2 pt-1">
                       <button
-                        type="button"
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                         disabled={savingDetails}
+                        type="button"
                         onClick={() => {
                           setEditingDetails(false);
                           setEditError("");
                         }}
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                       >
                         Cancel
                       </button>
                       <button
-                        type="submit"
-                        disabled={savingDetails}
                         className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        disabled={savingDetails}
+                        type="submit"
                       >
                         {savingDetails ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -614,13 +656,21 @@ export function EnrollmentDetailDrawer({
                   </form>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <InfoItem icon={User} label="National ID" value={detail.enrollment.nationalId} />
+                    <InfoItem
+                      icon={User}
+                      label="National ID"
+                      value={detail.enrollment.nationalId}
+                    />
                     <InfoItem
                       icon={MapPin}
                       label="Location"
                       value={`${detail.enrollment.city}, ${detail.enrollment.countryOfResidence}`}
                     />
-                    <InfoItem icon={Phone} label="Phone" value={detail.enrollment.phoneNumber} />
+                    <InfoItem
+                      icon={Phone}
+                      label="Phone"
+                      value={detail.enrollment.phoneNumber}
+                    />
                     <InfoItem
                       icon={Mail}
                       label="Email"
@@ -646,18 +696,21 @@ export function EnrollmentDetailDrawer({
               <section className="rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <Paperclip size={18} className="text-primary" />
+                    <Paperclip className="text-primary" size={18} />
                     <h3 className="font-bold text-slate-800">
                       Submitted Documents &amp; Results
                     </h3>
                   </div>
                   <span className="text-xs font-semibold text-slate-500">
                     {detail.enrollment.documents?.length ?? 0} file
-                    {(detail.enrollment.documents?.length ?? 0) === 1 ? "" : "s"}
+                    {(detail.enrollment.documents?.length ?? 0) === 1
+                      ? ""
+                      : "s"}
                   </span>
                 </div>
                 <div className="p-4 bg-white">
-                  {!detail.enrollment.documents || detail.enrollment.documents.length === 0 ? (
+                  {!detail.enrollment.documents ||
+                  detail.enrollment.documents.length === 0 ? (
                     <p className="text-sm text-slate-500">
                       No supporting documents uploaded with this enrollment.
                     </p>
@@ -669,6 +722,7 @@ export function EnrollmentDetailDrawer({
                           doc.size >= 1024 * 1024
                             ? `${(doc.size / (1024 * 1024)).toFixed(2)} MB`
                             : `${Math.max(1, Math.round(doc.size / 1024))} KB`;
+
                         return (
                           <div
                             key={`${doc.requirementKey}-${idx}-${doc.url}`}
@@ -679,7 +733,9 @@ export function EnrollmentDetailDrawer({
                                 <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
                                   {doc.label}
                                 </span>
-                                <span className="text-xs text-slate-400">{sizeLabel}</span>
+                                <span className="text-xs text-slate-400">
+                                  {sizeLabel}
+                                </span>
                               </div>
                               <p className="mt-1 truncate text-sm font-medium text-slate-800">
                                 {doc.fileName}
@@ -687,19 +743,19 @@ export function EnrollmentDetailDrawer({
                             </div>
                             <div className="flex items-center gap-2">
                               <button
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                                 type="button"
                                 onClick={() => setPreviewDoc(doc)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                               >
                                 <Eye size={14} />
                                 View
                               </button>
                               <a
-                                href={resolvedUrl}
-                                download={doc.fileName}
-                                target="_blank"
-                                rel="noreferrer"
                                 className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/20"
+                                download={doc.fileName}
+                                href={resolvedUrl}
+                                rel="noreferrer"
+                                target="_blank"
                               >
                                 <Download size={14} />
                                 Download
@@ -716,21 +772,30 @@ export function EnrollmentDetailDrawer({
               <section className="rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <CreditCard size={18} className="text-primary" />
-                    <h3 className="font-bold text-slate-800">Fees &amp; payments</h3>
+                    <CreditCard className="text-primary" size={18} />
+                    <h3 className="font-bold text-slate-800">
+                      Fees &amp; payments
+                    </h3>
                   </div>
                   <button
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                     type="button"
                     onClick={() => void handleStatementPdf()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
                   >
                     <FileText size={14} />
                     Statement PDF
                   </button>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-3 bg-white border-b border-slate-100">
-                  <Stat label="Total billed" value={detail.financials.totalBilled} />
-                  <Stat label="Paid" value={detail.financials.totalPaid} accent />
+                  <Stat
+                    label="Total billed"
+                    value={detail.financials.totalBilled}
+                  />
+                  <Stat
+                    accent
+                    label="Paid"
+                    value={detail.financials.totalPaid}
+                  />
                   <Stat
                     label="Balance due"
                     value={detail.financials.amountDue}
@@ -742,7 +807,9 @@ export function EnrollmentDetailDrawer({
                     Mandatory fee structure
                   </p>
                   {detail.fees.length === 0 ? (
-                    <p className="text-sm text-slate-500">No mandatory fees configured.</p>
+                    <p className="text-sm text-slate-500">
+                      No mandatory fees configured.
+                    </p>
                   ) : (
                     <ul className="space-y-2">
                       {detail.fees.map((fee) => (
@@ -777,7 +844,9 @@ export function EnrollmentDetailDrawer({
                     Payment history
                   </p>
                   {detail.payments.length === 0 ? (
-                    <p className="text-sm text-slate-500">No payments recorded yet.</p>
+                    <p className="text-sm text-slate-500">
+                      No payments recorded yet.
+                    </p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="min-w-full text-left text-sm">
@@ -794,7 +863,9 @@ export function EnrollmentDetailDrawer({
                         <tbody className="divide-y divide-slate-100">
                           {detail.payments.map((p) => (
                             <tr key={p._id} className="align-top">
-                              <td className="py-2 pr-3 font-mono text-xs">{p.reference}</td>
+                              <td className="py-2 pr-3 font-mono text-xs">
+                                {p.reference}
+                              </td>
                               <td className="py-2 pr-3 text-xs text-slate-600">
                                 {formatPaymentMethodLabel(p.method)}
                                 {p.notes ? (
@@ -812,9 +883,11 @@ export function EnrollmentDetailDrawer({
                                     amount: p.amount,
                                     baseCurrencyCode: p.baseCurrencyCode,
                                     originalAmount: p.originalAmount,
-                                    originalCurrencyCode: p.originalCurrencyCode,
+                                    originalCurrencyCode:
+                                      p.originalCurrencyCode,
                                     exchangeRateToBase: p.exchangeRateToBase,
                                   });
+
                                   return (
                                     <>
                                       <span
@@ -847,13 +920,16 @@ export function EnrollmentDetailDrawer({
                                 ) : null}
                               </td>
                               <td className="py-2 pr-3 text-xs text-slate-600">
-                                {(p.payedAt || p.createdAt)
-                                  ? new Date(p.payedAt || p.createdAt!).toLocaleString()
+                                {p.payedAt || p.createdAt
+                                  ? new Date(
+                                      p.payedAt || p.createdAt!,
+                                    ).toLocaleString()
                                   : "—"}
                               </td>
                               <td className="py-2 text-right">
                                 <div className="flex flex-wrap justify-end gap-1">
                                   <button
+                                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/5"
                                     type="button"
                                     onClick={() =>
                                       void downloadPaymentReceiptPdf({
@@ -862,10 +938,16 @@ export function EnrollmentDetailDrawer({
                                         amount: p.amount,
                                         baseCurrencyCode: p.baseCurrencyCode,
                                         originalAmount: p.originalAmount,
-                                        originalCurrencyCode: p.originalCurrencyCode,
-                                        exchangeRateToBase: p.exchangeRateToBase,
-                                        methodLabel: formatPaymentMethodLabel(p.method),
-                                        channelLabel: formatPaymentChannelLabel(p.channel),
+                                        originalCurrencyCode:
+                                          p.originalCurrencyCode,
+                                        exchangeRateToBase:
+                                          p.exchangeRateToBase,
+                                        methodLabel: formatPaymentMethodLabel(
+                                          p.method,
+                                        ),
+                                        channelLabel: formatPaymentChannelLabel(
+                                          p.channel,
+                                        ),
                                         notes: p.notes,
                                         recordedByEmail: p.recordedByEmail,
                                         reversedAt: p.reversedAt,
@@ -876,26 +958,31 @@ export function EnrollmentDetailDrawer({
                                         createdAt: p.createdAt,
                                         payer: {
                                           name: studentName,
-                                          nationalId: detail.enrollment.nationalId,
+                                          nationalId:
+                                            detail.enrollment.nationalId,
                                           email: detail.enrollment.email,
-                                          phone: p.payerPhone || detail.enrollment.phoneNumber,
+                                          phone:
+                                            p.payerPhone ||
+                                            detail.enrollment.phoneNumber,
                                         },
                                       })
                                     }
-                                    className="inline-flex items-center gap-1 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/5"
                                   >
                                     <FileText size={11} />
                                     PDF
                                   </button>
                                   {p.status === "pending" && p.canReverify && (
                                     <button
-                                      type="button"
-                                      disabled={reverifyingId === p._id}
-                                      onClick={() => void handleReverify(p)}
                                       className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                                      disabled={reverifyingId === p._id}
+                                      type="button"
+                                      onClick={() => void handleReverify(p)}
                                     >
                                       {reverifyingId === p._id ? (
-                                        <Loader2 size={11} className="animate-spin" />
+                                        <Loader2
+                                          className="animate-spin"
+                                          size={11}
+                                        />
                                       ) : (
                                         <RefreshCw size={11} />
                                       )}
@@ -904,6 +991,7 @@ export function EnrollmentDetailDrawer({
                                   )}
                                   {p.status === "paid" && (
                                     <button
+                                      className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
                                       type="button"
                                       onClick={() =>
                                         setReverseTarget({
@@ -912,10 +1000,11 @@ export function EnrollmentDetailDrawer({
                                           amount: p.amount,
                                           baseCurrencyCode: p.baseCurrencyCode,
                                           payerName: studentName,
-                                          methodLabel: formatPaymentMethodLabel(p.method),
+                                          methodLabel: formatPaymentMethodLabel(
+                                            p.method,
+                                          ),
                                         })
                                       }
-                                      className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100"
                                     >
                                       <RotateCcw size={11} />
                                       Reverse
@@ -936,9 +1025,9 @@ export function EnrollmentDetailDrawer({
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-bold text-slate-800">Academic summary</h3>
                   <Link
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
                     href={`/enrollments/${enrollmentId}/academics`}
                     onClick={onClose}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary transition hover:bg-primary hover:text-white"
                   >
                     <Activity size={14} />
                     Heatmap &amp; all quizzes
@@ -948,7 +1037,9 @@ export function EnrollmentDetailDrawer({
                   <div>
                     <p className="text-slate-500">Student account</p>
                     <p className="font-semibold text-slate-800">
-                      {detail.performance.hasStudentAccount ? "Registered" : "Not registered"}
+                      {detail.performance.hasStudentAccount
+                        ? "Registered"
+                        : "Not registered"}
                     </p>
                   </div>
                   <div>
@@ -975,18 +1066,18 @@ export function EnrollmentDetailDrawer({
               {(detail.enrollment.status === "accepted" ||
                 detail.enrollment.status === "registered") && (
                 <CertificatePanel
-                  enrollmentId={enrollmentId}
-                  nationalId={detail.enrollment.nationalId}
-                  enrollmentStatus={detail.enrollment.status}
+                  amountDue={detail.financials.amountDue}
                   courseTitle={
                     detail.enrollment.courseId &&
                     typeof detail.enrollment.courseId === "object"
                       ? detail.enrollment.courseId.title
                       : undefined
                   }
-                  amountDue={detail.financials.amountDue}
+                  enrollmentId={enrollmentId}
+                  enrollmentStatus={detail.enrollment.status}
                   initialCertificate={detail.certificate}
                   initialPerformance={detail.performance}
+                  nationalId={detail.enrollment.nationalId}
                   studentName={studentName}
                   onIssued={() => {
                     onStatusUpdated();
@@ -997,8 +1088,10 @@ export function EnrollmentDetailDrawer({
 
               <section className="rounded-2xl border border-slate-200 overflow-hidden">
                 <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
-                  <History size={18} className="text-primary" />
-                  <h3 className="font-bold text-slate-800">Activity &amp; audit trail</h3>
+                  <History className="text-primary" size={18} />
+                  <h3 className="font-bold text-slate-800">
+                    Activity &amp; audit trail
+                  </h3>
                 </div>
                 <div className="p-4">
                   {timeline.length === 0 ? (
@@ -1009,7 +1102,9 @@ export function EnrollmentDetailDrawer({
                     <ol className="relative space-y-4 border-l border-slate-200 pl-4">
                       {timeline.map((item) => {
                         const when = formatExactDateTimeTable(item.createdAt);
-                        const hasChanges = Boolean(item.changes && item.changes.length > 0);
+                        const hasChanges = Boolean(
+                          item.changes && item.changes.length > 0,
+                        );
                         const isExpanded = Boolean(expandedAuditIds[item._id]);
                         const dotColor =
                           item.severity === "critical"
@@ -1017,6 +1112,7 @@ export function EnrollmentDetailDrawer({
                             : item.severity === "warning"
                               ? "bg-amber-500"
                               : "bg-emerald-500";
+
                         return (
                           <li key={item._id} className="relative text-sm">
                             <span
@@ -1035,10 +1131,13 @@ export function EnrollmentDetailDrawer({
                                 {when.date} {when.time}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-slate-800">{item.summary}</p>
+                            <p className="mt-0.5 text-slate-800">
+                              {item.summary}
+                            </p>
                             {hasChanges && (
                               <div className="mt-1">
                                 <button
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                                   type="button"
                                   onClick={() =>
                                     setExpandedAuditIds((prev) => ({
@@ -1046,7 +1145,6 @@ export function EnrollmentDetailDrawer({
                                       [item._id]: !prev[item._id],
                                     }))
                                   }
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                                 >
                                   {isExpanded ? (
                                     <ChevronUp size={12} />
@@ -1059,7 +1157,9 @@ export function EnrollmentDetailDrawer({
                                 {isExpanded && (
                                   <div className="mt-1.5 space-y-1 rounded-lg bg-slate-50 p-2 text-xs">
                                     {item.changes!.map((ch, idx) => (
-                                      <div key={`${item._id}-${ch.field}-${idx}`}>
+                                      <div
+                                        key={`${item._id}-${ch.field}-${idx}`}
+                                      >
                                         <span className="font-mono font-semibold text-slate-700">
                                           {ch.field}:
                                         </span>{" "}
@@ -1090,18 +1190,18 @@ export function EnrollmentDetailDrawer({
         {detail?.enrollment.status === "pending" && (
           <div className="flex gap-3 border-t border-slate-200 p-4">
             <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => void handleUpdateStatus("rejected")}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-50 py-3 font-bold text-red-600 hover:bg-red-100 disabled:opacity-50"
+              disabled={isUpdating}
+              type="button"
+              onClick={() => void handleUpdateStatus("rejected")}
             >
               <XCircle size={20} /> Decline
             </button>
             <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => void handleUpdateStatus("accepted")}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+              disabled={isUpdating}
+              type="button"
+              onClick={() => void handleUpdateStatus("accepted")}
             >
               <CheckCircle size={20} /> Accept
             </button>
@@ -1122,13 +1222,16 @@ export function EnrollmentDetailDrawer({
       />
 
       {previewDoc && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setPreviewDoc(null)}
-        >
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
           <div
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="absolute inset-0 bg-black/60"
+            role="presentation"
+            onClick={() => setPreviewDoc(null)}
+          />
+          <div
+            aria-modal="true"
+            className="relative z-10 flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            role="dialog"
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
               <div className="min-w-0">
@@ -1141,19 +1244,19 @@ export function EnrollmentDetailDrawer({
               </div>
               <div className="flex items-center gap-2">
                 <a
-                  href={getAssetUrl(previewDoc.url)}
-                  download={previewDoc.fileName}
-                  target="_blank"
-                  rel="noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                  download={previewDoc.fileName}
+                  href={getAssetUrl(previewDoc.url)}
+                  rel="noreferrer"
+                  target="_blank"
                 >
                   <Download size={14} />
                   Download
                 </a>
                 <button
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                   type="button"
                   onClick={() => setPreviewDoc(null)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X size={20} />
                 </button>
@@ -1162,28 +1265,29 @@ export function EnrollmentDetailDrawer({
             <div className="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center">
               {previewDoc.mimeType.startsWith("image/") ? (
                 <img
-                  src={getAssetUrl(previewDoc.url)}
                   alt={previewDoc.fileName}
                   className="max-h-[75vh] max-w-full rounded-lg object-contain shadow"
+                  src={getAssetUrl(previewDoc.url)}
                 />
               ) : previewDoc.mimeType === "application/pdf" ||
                 previewDoc.fileName.toLowerCase().endsWith(".pdf") ? (
                 <iframe
+                  className="h-[75vh] w-full rounded-lg border border-slate-200 bg-white"
                   src={getAssetUrl(previewDoc.url)}
                   title={previewDoc.fileName}
-                  className="h-[75vh] w-full rounded-lg border border-slate-200 bg-white"
                 />
               ) : (
                 <div className="text-center space-y-3 py-12">
-                  <FileText size={40} className="mx-auto text-slate-400" />
+                  <FileText className="mx-auto text-slate-400" size={40} />
                   <p className="text-sm font-medium text-slate-700">
-                    Preview is not available for this file type ({previewDoc.mimeType || "file"}).
+                    Preview is not available for this file type (
+                    {previewDoc.mimeType || "file"}).
                   </p>
                   <a
-                    href={getAssetUrl(previewDoc.url)}
-                    target="_blank"
-                    rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white"
+                    href={getAssetUrl(previewDoc.url)}
+                    rel="noreferrer"
+                    target="_blank"
                   >
                     <Download size={16} />
                     Open / Download File
@@ -1258,5 +1362,6 @@ function paymentStatusClass(status: string) {
   if (status === "paid") return "bg-emerald-100 text-emerald-800";
   if (status === "pending") return "bg-amber-100 text-amber-800";
   if (status === "reversed") return "bg-slate-200 text-slate-700";
+
   return "bg-red-100 text-red-800";
 }

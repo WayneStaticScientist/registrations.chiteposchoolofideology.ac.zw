@@ -73,7 +73,10 @@ const TEMPLATE_HEADERS = [
   "password",
 ];
 
-type CsvMappedField = Exclude<keyof ParsedStudentRow, "rowNumber" | "clientError">;
+type CsvMappedField = Exclude<
+  keyof ParsedStudentRow,
+  "rowNumber" | "clientError"
+>;
 
 const HEADER_ALIASES: Record<string, CsvMappedField> = {
   firstname: "firstName",
@@ -114,9 +117,13 @@ function validateParsedRow(
 ): string | undefined {
   if (!row.firstName) return "Missing firstName";
   if (!row.lastName) return "Missing lastName";
-  const normalizedId = row.nationalId.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+  const normalizedId = row.nationalId
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase();
+
   if (!normalizedId) return "Missing nationalId";
-  if (seenIds.has(normalizedId)) return `Duplicate National ID (${normalizedId}) in file`;
+  if (seenIds.has(normalizedId))
+    return `Duplicate National ID (${normalizedId}) in file`;
   seenIds.add(normalizedId);
   if (!row.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
     return "Invalid or missing email";
@@ -131,6 +138,7 @@ function validateParsedRow(
   ) {
     return `Invalid status "${row.status}" (use pending, accepted, or registered)`;
   }
+
   return undefined;
 }
 
@@ -168,17 +176,21 @@ export function BulkImportStudentsModal({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !busy) onClose();
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, busy, onClose]);
 
   const counts = useMemo(() => {
     let valid = 0;
     let invalid = 0;
+
     for (const r of parsedRows) {
       if (r.clientError) invalid += 1;
       else valid += 1;
     }
+
     return { valid, invalid };
   }, [parsedRows]);
 
@@ -225,6 +237,7 @@ export function BulkImportStudentsModal({
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+
     if (!file) return;
     setFileName(file.name);
     setParseError("");
@@ -233,26 +246,33 @@ export function BulkImportStudentsModal({
     try {
       const content = await file.text();
       const matrix = parseCsvText(content);
+
       if (matrix.length < 2) {
         setParsedRows([]);
-        setParseError("The CSV file needs a header row and at least one student row.");
+        setParseError(
+          "The CSV file needs a header row and at least one student row.",
+        );
+
         return;
       }
 
       const rawHeaders = matrix[0] ?? [];
       const columnMap = rawHeaders.map((h) => {
         const key = h.trim().toLowerCase();
+
         return HEADER_ALIASES[key] ?? null;
       });
 
       const hasFirst = columnMap.includes("firstName");
       const hasLast = columnMap.includes("lastName");
       const hasId = columnMap.includes("nationalId");
+
       if (!hasFirst || !hasLast || !hasId) {
         setParsedRows([]);
         setParseError(
           "Could not find required columns (firstName, lastName, nationalId). Download and use the CSV template above.",
         );
+
         return;
       }
 
@@ -278,10 +298,12 @@ export function BulkImportStudentsModal({
         columnMap.forEach((field, colIdx) => {
           if (!field) return;
           const val = cells[colIdx] ?? "";
+
           base[field] = val;
         });
 
         const clientError = validateParsedRow(base, seenIds);
+
         rows.push({ ...base, clientError });
       }
 
@@ -290,6 +312,7 @@ export function BulkImportStudentsModal({
           `Found ${rows.length} rows. Please split files to at most 500 rows per import.`,
         );
         setParsedRows(rows.slice(0, 500));
+
         return;
       }
 
@@ -308,31 +331,35 @@ export function BulkImportStudentsModal({
       defaultPassword.trim().length < 6
     ) {
       setParseError("Default password must be at least 6 characters.");
+
       return;
     }
 
     setBusy(true);
     setParseError("");
     try {
-      const res = await api.post<BulkImportResult>("/enrollments/admin/bulk-import", {
-        rows: parsedRows.map((r) => ({
-          firstName: r.firstName,
-          lastName: r.lastName,
-          nationalId: r.nationalId,
-          email: r.email,
-          phoneNumber: r.phoneNumber,
-          countryOfResidence: r.countryOfResidence,
-          city: r.city,
-          birthCity: r.birthCity,
-          status: r.status || undefined,
-          password: r.password || undefined,
-        })),
-        defaultStatus,
-        defaultPassword:
-          defaultStatus === "registered" && defaultPassword.trim()
-            ? defaultPassword.trim()
-            : undefined,
-      });
+      const res = await api.post<BulkImportResult>(
+        "/enrollments/admin/bulk-import",
+        {
+          rows: parsedRows.map((r) => ({
+            firstName: r.firstName,
+            lastName: r.lastName,
+            nationalId: r.nationalId,
+            email: r.email,
+            phoneNumber: r.phoneNumber,
+            countryOfResidence: r.countryOfResidence,
+            city: r.city,
+            birthCity: r.birthCity,
+            status: r.status || undefined,
+            password: r.password || undefined,
+          })),
+          defaultStatus,
+          defaultPassword:
+            defaultStatus === "registered" && defaultPassword.trim()
+              ? defaultPassword.trim()
+              : undefined,
+        },
+      );
 
       setResult(res.data);
       if (res.data.summary.createdCount > 0) {
@@ -340,6 +367,7 @@ export function BulkImportStudentsModal({
       }
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setParseError(axiosErr.response?.data?.error || "Bulk import failed.");
     } finally {
       setBusy(false);
@@ -364,6 +392,7 @@ export function BulkImportStudentsModal({
         f.reason,
       ]),
     ];
+
     exportToCsv(
       `Student_import_issues_${new Date().toISOString().slice(0, 10)}.csv`,
       ["Row #", "Outcome", "Student", "National ID", "Reason"],
@@ -377,18 +406,18 @@ export function BulkImportStudentsModal({
       role="presentation"
     >
       <button
-        type="button"
         aria-label="Close bulk import dialog"
         className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+        type="button"
         onClick={() => {
           if (!busy) onClose();
         }}
       />
       <div
+        aria-labelledby="bulk-import-title"
+        aria-modal="true"
         className="relative flex max-h-[92vh] w-[96vw] max-w-5xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
         role="dialog"
-        aria-modal="true"
-        aria-labelledby="bulk-import-title"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -396,21 +425,24 @@ export function BulkImportStudentsModal({
               <FileSpreadsheet size={20} />
             </div>
             <div>
-              <h2 id="bulk-import-title" className="text-lg font-bold text-slate-900">
+              <h2
+                className="text-lg font-bold text-slate-900"
+                id="bulk-import-title"
+              >
                 Bulk import students (CSV)
               </h2>
               <p className="text-xs text-slate-500">
-                Export the template, fill in student records in Excel or Sheets, then
-                upload to preview and import.
+                Export the template, fill in student records in Excel or Sheets,
+                then upload to preview and import.
               </p>
             </div>
           </div>
           <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            disabled={busy}
+            type="button"
+            onClick={onClose}
           >
             <X size={20} />
           </button>
@@ -425,8 +457,8 @@ export function BulkImportStudentsModal({
                   Step 1 · Export template
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  Required columns: <code className="font-mono">firstName</code>,{" "}
-                  <code className="font-mono">lastName</code>,{" "}
+                  Required columns: <code className="font-mono">firstName</code>
+                  , <code className="font-mono">lastName</code>,{" "}
                   <code className="font-mono">nationalId</code>,{" "}
                   <code className="font-mono">email</code>,{" "}
                   <code className="font-mono">phoneNumber</code>,{" "}
@@ -439,17 +471,17 @@ export function BulkImportStudentsModal({
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-primary/90"
                   type="button"
                   onClick={() => handleDownloadTemplate(false)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-white hover:bg-primary/90"
                 >
                   <Download size={14} />
                   Download blank template
                 </button>
                 <button
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                   type="button"
                   onClick={() => handleDownloadTemplate(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
                 >
                   <Download size={14} />
                   Download sample CSV
@@ -469,10 +501,10 @@ export function BulkImportStudentsModal({
                 Up to 500 students per CSV batch
               </span>
               <input
-                type="file"
                 accept=".csv,text/csv"
-                onChange={(e) => void handleFileChange(e)}
                 className="hidden"
+                type="file"
+                onChange={(e) => void handleFileChange(e)}
               />
             </label>
 
@@ -485,11 +517,15 @@ export function BulkImportStudentsModal({
                   Default status (when row&apos;s status column is blank)
                 </span>
                 <select
-                  value={defaultStatus}
-                  onChange={(e) => setDefaultStatus(e.target.value as DefaultStatus)}
                   className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                  value={defaultStatus}
+                  onChange={(e) =>
+                    setDefaultStatus(e.target.value as DefaultStatus)
+                  }
                 >
-                  <option value="accepted">Accepted (billed mandatory fees)</option>
+                  <option value="accepted">
+                    Accepted (billed mandatory fees)
+                  </option>
                   <option value="pending">Pending (awaiting review)</option>
                   <option value="registered">Registered (active stage)</option>
                 </select>
@@ -501,12 +537,12 @@ export function BulkImportStudentsModal({
                     Default portal password (optional, min 6 chars)
                   </span>
                   <input
-                    type="password"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                     minLength={6}
+                    placeholder="Used if row password column is blank"
+                    type="password"
                     value={defaultPassword}
                     onChange={(e) => setDefaultPassword(e.target.value)}
-                    placeholder="Used if row password column is blank"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
                   />
                 </label>
               )}
@@ -515,7 +551,7 @@ export function BulkImportStudentsModal({
 
           {parseError && (
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-              <AlertCircle size={16} className="shrink-0" />
+              <AlertCircle className="shrink-0" size={16} />
               {parseError}
             </div>
           )}
@@ -525,16 +561,16 @@ export function BulkImportStudentsModal({
             <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-bold text-emerald-950">
-                  <CheckCircle2 size={18} className="text-emerald-600" />
+                  <CheckCircle2 className="text-emerald-600" size={18} />
                   Import complete: {result.summary.createdCount} added ·{" "}
                   {result.summary.skippedCount} skipped (duplicates) ·{" "}
                   {result.summary.failedCount} failed
                 </div>
                 {(result.skipped.length > 0 || result.failed.length > 0) && (
                   <button
+                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100"
                     type="button"
                     onClick={handleDownloadIssuesCsv}
-                    className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100"
                   >
                     <Download size={12} />
                     Download skipped/failed CSV
@@ -546,14 +582,20 @@ export function BulkImportStudentsModal({
                 <div className="max-h-36 overflow-y-auto rounded-xl border border-emerald-200 bg-white p-3 text-slate-700">
                   {result.skipped.map((s) => (
                     <p key={`skip-${s.rowNumber}`}>
-                      Row {s.rowNumber} ({s.nationalId || s.studentName || "—"}):{" "}
-                      <span className="font-semibold text-amber-700">{s.reason}</span>
+                      Row {s.rowNumber} ({s.nationalId || s.studentName || "—"}
+                      ):{" "}
+                      <span className="font-semibold text-amber-700">
+                        {s.reason}
+                      </span>
                     </p>
                   ))}
                   {result.failed.map((f) => (
                     <p key={`fail-${f.rowNumber}`}>
-                      Row {f.rowNumber} ({f.nationalId || f.studentName || "—"}):{" "}
-                      <span className="font-semibold text-rose-700">{f.reason}</span>
+                      Row {f.rowNumber} ({f.nationalId || f.studentName || "—"}
+                      ):{" "}
+                      <span className="font-semibold text-rose-700">
+                        {f.reason}
+                      </span>
                     </p>
                   ))}
                 </div>
@@ -571,7 +613,9 @@ export function BulkImportStudentsModal({
                 <div className="flex gap-3 font-semibold">
                   <span className="text-emerald-700">{counts.valid} ready</span>
                   {counts.invalid > 0 && (
-                    <span className="text-rose-600">{counts.invalid} invalid</span>
+                    <span className="text-rose-600">
+                      {counts.invalid} invalid
+                    </span>
                   )}
                 </div>
               </div>
@@ -594,20 +638,25 @@ export function BulkImportStudentsModal({
                         key={row.rowNumber}
                         className={row.clientError ? "bg-rose-50/50" : ""}
                       >
-                        <td className="px-3 py-2 text-slate-400">{row.rowNumber}</td>
+                        <td className="px-3 py-2 text-slate-400">
+                          {row.rowNumber}
+                        </td>
                         <td className="px-3 py-2 font-semibold text-slate-900">
                           {row.firstName} {row.lastName}
                         </td>
                         <td className="px-3 py-2 font-mono text-slate-700">
                           {row.nationalId || "—"}
                         </td>
-                        <td className="px-3 py-2 text-slate-600">{row.email || "—"}</td>
+                        <td className="px-3 py-2 text-slate-600">
+                          {row.email || "—"}
+                        </td>
                         <td className="px-3 py-2 text-slate-600">
                           {row.phoneNumber || "—"}
                         </td>
                         <td className="px-3 py-2 text-slate-600">
-                          {[row.city, row.countryOfResidence].filter(Boolean).join(", ") ||
-                            "—"}
+                          {[row.city, row.countryOfResidence]
+                            .filter(Boolean)
+                            .join(", ") || "—"}
                         </td>
                         <td className="px-3 py-2">
                           {row.clientError ? (
@@ -631,20 +680,24 @@ export function BulkImportStudentsModal({
 
         <div className="flex shrink-0 items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4">
           <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
             className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            disabled={busy}
+            type="button"
+            onClick={onClose}
           >
             {result ? "Done" : "Cancel"}
           </button>
           <button
-            type="button"
-            disabled={parsedRows.length === 0 || busy}
-            onClick={() => void handleImport()}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={parsedRows.length === 0 || busy}
+            type="button"
+            onClick={() => void handleImport()}
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload size={16} />}
+            {busy ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Upload size={16} />
+            )}
             {busy
               ? "Importing…"
               : `Import ${parsedRows.length} row${parsedRows.length === 1 ? "" : "s"}`}

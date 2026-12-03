@@ -47,11 +47,13 @@ interface SessionItem {
 function DeviceIcon({ type }: { type: SessionItem["deviceType"] }) {
   if (type === "mobile") return <Smartphone size={20} />;
   if (type === "tablet") return <Tablet size={20} />;
+
   return <Laptop size={20} />;
 }
 
 function formatDateTime(iso?: string | null) {
   if (!iso) return "—";
+
   return new Date(iso).toLocaleString(undefined, {
     month: "short",
     day: "numeric",
@@ -67,7 +69,10 @@ export default function RegistrationsSettingsPage() {
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [recentEnded, setRecentEnded] = useState<SessionItem[]>([]);
 
-  const [profileForm, setProfileForm] = useState({ firstName: "", lastName: "" });
+  const [profileForm, setProfileForm] = useState({
+    firstName: "",
+    lastName: "",
+  });
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileNotice, setProfileNotice] = useState<{
     type: "ok" | "err";
@@ -99,6 +104,7 @@ export default function RegistrationsSettingsPage() {
         api.get("/auth/sessions"),
       ]);
       const u = meRes.data.user as UserProfile;
+
       setUser(u);
       setProfileForm({
         firstName: u?.firstName ?? "",
@@ -122,6 +128,7 @@ export default function RegistrationsSettingsPage() {
     setSessionError("");
     try {
       const sessRes = await api.get("/auth/sessions");
+
       setSessions(sessRes.data.sessions || []);
       setRecentEnded(sessRes.data.recentEnded || []);
     } catch {
@@ -141,12 +148,14 @@ export default function RegistrationsSettingsPage() {
         firstName: profileForm.firstName.trim(),
         lastName: profileForm.lastName.trim(),
       });
+
       if (res.data.user) {
         setUser((prev) => ({ ...(prev ?? res.data.user), ...res.data.user }));
       }
       setProfileNotice({ type: "ok", text: "Profile details updated." });
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setProfileNotice({
         type: "err",
         text: axiosErr.response?.data?.error || "Failed to update profile.",
@@ -163,10 +172,12 @@ export default function RegistrationsSettingsPage() {
 
     if (passwordForm.newPassword.length < 6) {
       setPasswordError("New password must be at least 6 characters.");
+
       return;
     }
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       setPasswordError("New password and confirmation do not match.");
+
       return;
     }
 
@@ -177,6 +188,7 @@ export default function RegistrationsSettingsPage() {
         newPassword: passwordForm.newPassword,
         revokeOtherSessions: passwordForm.revokeOtherSessions,
       });
+
       setPasswordForm({
         currentPassword: "",
         newPassword: "",
@@ -184,6 +196,7 @@ export default function RegistrationsSettingsPage() {
         revokeOtherSessions: passwordForm.revokeOtherSessions,
       });
       const revoked = res.data?.revokedOtherCount ?? 0;
+
       setPasswordSuccess(
         revoked > 0
           ? `Password updated and ${revoked} other session(s) signed out.`
@@ -192,6 +205,7 @@ export default function RegistrationsSettingsPage() {
       await reloadSessions();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setPasswordError(
         axiosErr.response?.data?.error || "Failed to change password.",
       );
@@ -203,7 +217,9 @@ export default function RegistrationsSettingsPage() {
   const handleRevokeSession = async (session: SessionItem) => {
     if (
       session.isCurrent &&
-      !confirm("This is your current device. Logging it out will sign you out now.")
+      !confirm(
+        "This is your current device. Logging it out will sign you out now.",
+      )
     ) {
       return;
     }
@@ -211,8 +227,10 @@ export default function RegistrationsSettingsPage() {
     setSessionError("");
     try {
       const res = await api.delete(`/auth/sessions/${session.sessionId}`);
+
       if (res.data?.revokedCurrent) {
         window.location.href = "/login";
+
         return;
       }
       await reloadSessions();
@@ -256,7 +274,8 @@ export default function RegistrationsSettingsPage() {
           Settings & Security
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Update your staff profile, change your password, and manage active logged-in devices.
+          Update your staff profile, change your password, and manage active
+          logged-in devices.
         </p>
       </header>
 
@@ -268,7 +287,9 @@ export default function RegistrationsSettingsPage() {
               <User size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Profile details</h2>
+              <h2 className="text-lg font-bold text-slate-900">
+                Profile details
+              </h2>
               <p className="text-xs text-slate-500">{user?.email}</p>
             </div>
           </div>
@@ -284,7 +305,7 @@ export default function RegistrationsSettingsPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
+        <form className="mt-5 space-y-4" onSubmit={handleSaveProfile}>
           {profileNotice && (
             <p
               className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
@@ -303,11 +324,11 @@ export default function RegistrationsSettingsPage() {
               </label>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
                 value={profileForm.firstName}
                 onChange={(e) =>
                   setProfileForm((f) => ({ ...f, firstName: e.target.value }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
               />
             </div>
             <div>
@@ -316,21 +337,21 @@ export default function RegistrationsSettingsPage() {
               </label>
               <input
                 required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
                 value={profileForm.lastName}
                 onChange={(e) =>
                   setProfileForm((f) => ({ ...f, lastName: e.target.value }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
               />
             </div>
           </div>
           <div className="flex justify-end">
             <button
-              type="submit"
-              disabled={savingProfile}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              disabled={savingProfile}
+              type="submit"
             >
-              {savingProfile && <Loader2 size={15} className="animate-spin" />}
+              {savingProfile && <Loader2 className="animate-spin" size={15} />}
               Save profile
             </button>
           </div>
@@ -344,14 +365,16 @@ export default function RegistrationsSettingsPage() {
             <KeyRound size={20} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Change password</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              Change password
+            </h2>
             <p className="text-xs text-slate-500">
               Use a strong password at least 6 characters long.
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
+        <form className="mt-5 space-y-4" onSubmit={handleChangePassword}>
           {passwordError && (
             <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
               {passwordError}
@@ -371,8 +394,9 @@ export default function RegistrationsSettingsPage() {
             <div className="relative">
               <input
                 required
-                type={showCurrentPw ? "text" : "password"}
                 autoComplete="current-password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
+                type={showCurrentPw ? "text" : "password"}
                 value={passwordForm.currentPassword}
                 onChange={(e) =>
                   setPasswordForm((f) => ({
@@ -380,12 +404,11 @@ export default function RegistrationsSettingsPage() {
                     currentPassword: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
               />
               <button
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 type="button"
                 onClick={() => setShowCurrentPw((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
               >
                 {showCurrentPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -400,9 +423,10 @@ export default function RegistrationsSettingsPage() {
               <div className="relative">
                 <input
                   required
+                  autoComplete="new-password"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
                   minLength={6}
                   type={showNewPw ? "text" : "password"}
-                  autoComplete="new-password"
                   value={passwordForm.newPassword}
                   onChange={(e) =>
                     setPasswordForm((f) => ({
@@ -410,12 +434,11 @@ export default function RegistrationsSettingsPage() {
                       newPassword: e.target.value,
                     }))
                   }
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
                 />
                 <button
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                   type="button"
                   onClick={() => setShowNewPw((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
                   {showNewPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -427,9 +450,10 @@ export default function RegistrationsSettingsPage() {
               </label>
               <input
                 required
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
                 minLength={6}
                 type={showNewPw ? "text" : "password"}
-                autoComplete="new-password"
                 value={passwordForm.confirmPassword}
                 onChange={(e) =>
                   setPasswordForm((f) => ({
@@ -437,15 +461,14 @@ export default function RegistrationsSettingsPage() {
                     confirmPassword: e.target.value,
                   }))
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white"
               />
             </div>
           </div>
 
           <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
             <input
-              type="checkbox"
               checked={passwordForm.revokeOtherSessions}
+              type="checkbox"
               onChange={(e) =>
                 setPasswordForm((f) => ({
                   ...f,
@@ -458,11 +481,11 @@ export default function RegistrationsSettingsPage() {
 
           <div className="flex justify-end">
             <button
-              type="submit"
-              disabled={savingPassword}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+              disabled={savingPassword}
+              type="submit"
             >
-              {savingPassword && <Loader2 size={15} className="animate-spin" />}
+              {savingPassword && <Loader2 className="animate-spin" size={15} />}
               Update password
             </button>
           </div>
@@ -481,30 +504,32 @@ export default function RegistrationsSettingsPage() {
                 Active sessions & devices
               </h2>
               <p className="text-xs text-slate-500">
-                {sessions.length} active session{sessions.length === 1 ? "" : "s"} currently signed into your account.
+                {sessions.length} active session
+                {sessions.length === 1 ? "" : "s"} currently signed into your
+                account.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              disabled={refreshingSessions}
               type="button"
               onClick={() => void reloadSessions()}
-              disabled={refreshingSessions}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               <RefreshCw
-                size={13}
                 className={refreshingSessions ? "animate-spin" : ""}
+                size={13}
               />
               Refresh
             </button>
             {otherActiveCount > 0 && (
               <button
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                disabled={revokingOthers}
                 type="button"
                 onClick={() => void handleRevokeOthers()}
-                disabled={revokingOthers}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
               >
                 <LogOut size={13} />
                 Sign out other devices ({otherActiveCount})
@@ -522,7 +547,8 @@ export default function RegistrationsSettingsPage() {
         <div className="mt-5 space-y-3">
           {sessions.length === 0 ? (
             <p className="py-6 text-center text-sm text-slate-500">
-              No tracked active sessions yet. Sign in again to register this browser session.
+              No tracked active sessions yet. Sign in again to register this
+              browser session.
             </p>
           ) : (
             sessions.map((s) => (
@@ -546,7 +572,9 @@ export default function RegistrationsSettingsPage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-slate-900">{s.deviceLabel}</p>
+                      <p className="font-bold text-slate-900">
+                        {s.deviceLabel}
+                      </p>
                       {s.isCurrent && (
                         <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                           This device
@@ -568,10 +596,10 @@ export default function RegistrationsSettingsPage() {
                 </div>
 
                 <button
-                  type="button"
-                  disabled={revokingId === s.sessionId}
-                  onClick={() => void handleRevokeSession(s)}
                   className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                  disabled={revokingId === s.sessionId}
+                  type="button"
+                  onClick={() => void handleRevokeSession(s)}
                 >
                   <LogOut size={13} />
                   {revokingId === s.sessionId ? "Logging out..." : "Log out"}

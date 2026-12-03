@@ -58,7 +58,9 @@ export function IssuedCertificateActions({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setViewOpen(false);
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [viewOpen]);
 
@@ -66,18 +68,18 @@ export function IssuedCertificateActions({
     <>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
           type="button"
           onClick={() => setViewOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary"
         >
           <Eye size={14} />
           View A4
         </button>
         <button
-          type="button"
-          disabled={downloading}
-          onClick={() => void handleDownload()}
           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-primary/30 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+          disabled={downloading}
+          type="button"
+          onClick={() => void handleDownload()}
         >
           {downloading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -94,22 +96,22 @@ export function IssuedCertificateActions({
           role="presentation"
         >
           <button
-            type="button"
             aria-label="Close certificate preview"
             className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"
+            type="button"
             onClick={() => setViewOpen(false)}
           />
           <div
+            aria-labelledby={`cert-view-title-${templateKey}`}
+            aria-modal="true"
             className="relative flex max-h-[96vh] w-[96vw] max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             role="dialog"
-            aria-modal="true"
-            aria-labelledby={`cert-view-title-${templateKey}`}
           >
             <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
               <div className="min-w-0">
                 <h2
-                  id={`cert-view-title-${templateKey}`}
                   className="truncate text-lg font-bold text-slate-800"
+                  id={`cert-view-title-${templateKey}`}
                 >
                   {studentName}
                 </h2>
@@ -119,10 +121,10 @@ export function IssuedCertificateActions({
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <button
-                  type="button"
-                  disabled={downloading}
-                  onClick={() => void handleDownload()}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+                  disabled={downloading}
+                  type="button"
+                  onClick={() => void handleDownload()}
                 >
                   {downloading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -132,10 +134,10 @@ export function IssuedCertificateActions({
                   Download A4 PDF
                 </button>
                 <button
+                  aria-label="Close"
+                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                   type="button"
                   onClick={() => setViewOpen(false)}
-                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                  aria-label="Close"
                 >
                   <X size={22} />
                 </button>
@@ -145,12 +147,12 @@ export function IssuedCertificateActions({
               <div className="mx-auto max-w-[1123px]">
                 <CertificateA4Preview
                   certificateId={certificate.certificateId}
+                  certificateType={certificate.certificateType}
+                  courseName={certificate.courseName}
+                  heldAt={certificate.heldAt}
                   issueDate={certificate.issueDate}
                   performanceSummary={summary}
                   studentName={studentName}
-                  courseName={certificate.courseName}
-                  certificateType={certificate.certificateType}
-                  heldAt={certificate.heldAt}
                   templateId={previewTemplateId}
                 />
               </div>
@@ -162,15 +164,15 @@ export function IssuedCertificateActions({
       {pdfRender && (
         <div className="fixed top-[200vh] left-[200vw] pointer-events-none opacity-0">
           <CertificateTemplate
-            variant="export"
             certificateId={certificate.certificateId}
+            certificateType={certificate.certificateType}
+            courseName={certificate.courseName}
+            heldAt={certificate.heldAt}
             issueDate={certificate.issueDate}
             performanceSummary={summary}
             studentName={studentName}
-            courseName={certificate.courseName}
-            certificateType={certificate.certificateType}
-            heldAt={certificate.heldAt}
             templateId={exportTemplateId}
+            variant="export"
           />
         </div>
       )}

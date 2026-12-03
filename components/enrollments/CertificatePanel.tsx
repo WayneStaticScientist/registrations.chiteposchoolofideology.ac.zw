@@ -63,7 +63,10 @@ export function CertificatePanel({
     if (initialPerformance) return;
     const load = async () => {
       try {
-        const perfRes = await api.get(`/certificates/performance/${enrollmentId}`);
+        const perfRes = await api.get(
+          `/certificates/performance/${enrollmentId}`,
+        );
+
         setPerformance(perfRes.data);
       } catch {
         setPerformance(null);
@@ -71,6 +74,7 @@ export function CertificatePanel({
         setLoading(false);
       }
     };
+
     void load();
   }, [enrollmentId, initialPerformance]);
 
@@ -100,6 +104,7 @@ export function CertificatePanel({
   const handleIssueOrView = () => {
     if (certificate) {
       setShowPreview((v) => !v);
+
       return;
     }
     setIssueDialogOpen(true);
@@ -133,7 +138,8 @@ export function CertificatePanel({
       <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-3">
         {loading ? (
           <p className="col-span-3 flex items-center gap-2 text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading academic summary…
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading academic
+            summary…
           </p>
         ) : performance ? (
           <>
@@ -145,7 +151,9 @@ export function CertificatePanel({
             </div>
             <div>
               <p className="text-slate-500">Average score</p>
-              <p className="text-lg font-bold text-primary">{performance.averageScore}%</p>
+              <p className="text-lg font-bold text-primary">
+                {performance.averageScore}%
+              </p>
             </div>
             <div>
               <p className="text-slate-500">Live attendance</p>
@@ -155,7 +163,9 @@ export function CertificatePanel({
             </div>
           </>
         ) : (
-          <p className="col-span-3 text-slate-500">Academic data unavailable.</p>
+          <p className="col-span-3 text-slate-500">
+            Academic data unavailable.
+          </p>
         )}
         {issued && certificate && (
           <>
@@ -181,23 +191,31 @@ export function CertificatePanel({
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button
-          type="button"
-          disabled={loading}
-          onClick={handleIssueOrView}
           className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-50"
+          disabled={loading}
+          type="button"
+          onClick={handleIssueOrView}
         >
           {issued ? (
-            showPreview ? <EyeOff size={18} /> : <Eye size={18} />
+            showPreview ? (
+              <EyeOff size={18} />
+            ) : (
+              <Eye size={18} />
+            )
           ) : (
             <Award size={18} />
           )}
-          {issued ? (showPreview ? "Hide certificate" : "View certificate") : "Issue certificate"}
+          {issued
+            ? showPreview
+              ? "Hide certificate"
+              : "View certificate"
+            : "Issue certificate"}
         </button>
         {issued && certificate && (
           <button
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
             type="button"
             onClick={() => void downloadPdf(certificate)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50"
           >
             <Download size={18} />
             Download A4 PDF
@@ -209,12 +227,12 @@ export function CertificatePanel({
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-100 p-3">
           <CertificateA4Preview
             certificateId={certificate.certificateId}
+            certificateType={certificate.certificateType}
+            courseName={certificate.courseName}
+            heldAt={certificate.heldAt}
             issueDate={certificate.issueDate}
             performanceSummary={certificate.performanceSummary ?? ""}
             studentName={studentName}
-            courseName={certificate.courseName}
-            certificateType={certificate.certificateType}
-            heldAt={certificate.heldAt}
             templateId={`certificate-preview-${enrollmentId}`}
           />
         </div>
@@ -224,12 +242,12 @@ export function CertificatePanel({
         <div className="fixed top-[200vh] left-[200vw] opacity-0 pointer-events-none">
           <CertificateTemplate
             certificateId={pdfCert.certificateId}
+            certificateType={pdfCert.certificateType}
+            courseName={pdfCert.courseName}
+            heldAt={pdfCert.heldAt}
             issueDate={pdfCert.issueDate}
             performanceSummary={pdfCert.performanceSummary ?? ""}
             studentName={studentName}
-            courseName={pdfCert.courseName}
-            certificateType={pdfCert.certificateType}
-            heldAt={pdfCert.heldAt}
             templateId={`certificate-template-${enrollmentId}`}
             variant="export"
           />
@@ -255,11 +273,13 @@ export function CertificatePanel({
         onClose={() => setIssueDialogOpen(false)}
         onIssued={(res) => {
           const created = res.issued[0];
+
           if (created) {
             const cert: CertRecord = {
               certificateId: created.certificateId,
               issueDate: created.issueDate,
             };
+
             setCertificate(cert);
             setShowPreview(true);
             onIssued?.(cert);

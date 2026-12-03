@@ -24,6 +24,7 @@ function todayLocalDateInput() {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
+
   return `${y}-${m}-${d}`;
 }
 
@@ -51,13 +52,16 @@ export function RecordEnrollmentPayment({
 
   const loadCurrencies = useCallback(async () => {
     try {
-      const res = await api.get<{ data: CurrencyOption[]; baseCurrencyCode: string }>(
-        "/payments/currencies",
-        { params: { activeOnly: true } },
-      );
+      const res = await api.get<{
+        data: CurrencyOption[];
+        baseCurrencyCode: string;
+      }>("/payments/currencies", { params: { activeOnly: true } });
+
       setCurrencies(res.data.data ?? []);
       setBaseCode(res.data.baseCurrencyCode ?? currency);
-      setPaymentCurrency((prev) => prev || res.data.baseCurrencyCode || currency);
+      setPaymentCurrency(
+        (prev) => prev || res.data.baseCurrencyCode || currency,
+      );
     } catch {
       /* keep defaults */
     }
@@ -80,9 +84,11 @@ export function RecordEnrollmentPayment({
 
   const previewBase = useMemo(() => {
     const parsed = Number.parseFloat(amount);
+
     if (!Number.isFinite(parsed) || parsed <= 0) return null;
     if (!selectedCurrency) return null;
     if (selectedCurrency.isBase) return parsed;
+
     return Math.round(parsed * selectedCurrency.rateToBase * 100) / 100;
   }, [amount, selectedCurrency]);
 
@@ -99,8 +105,10 @@ export function RecordEnrollmentPayment({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = Number.parseFloat(amount);
+
     if (!Number.isFinite(parsed) || parsed <= 0) {
       alert("Enter a valid amount.");
+
       return;
     }
 
@@ -111,6 +119,7 @@ export function RecordEnrollmentPayment({
         paidDate && paidDate !== today
           ? new Date(`${paidDate}T12:00:00`).toISOString()
           : undefined;
+
       await api.post("/payments/admin/record", {
         enrollmentId,
         amount: parsed,
@@ -124,6 +133,7 @@ export function RecordEnrollmentPayment({
       onRecorded();
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Could not record payment.");
     } finally {
       setBusy(false);
@@ -133,9 +143,9 @@ export function RecordEnrollmentPayment({
   if (!open) {
     return (
       <button
+        className="mb-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 py-2.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary/10"
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/40 bg-primary/5 py-2.5 text-sm font-bold text-primary transition hover:border-primary hover:bg-primary/10"
       >
         <PlusCircle size={18} />
         Record payment from student
@@ -145,8 +155,8 @@ export function RecordEnrollmentPayment({
 
   return (
     <form
-      onSubmit={(e) => void handleSubmit(e)}
       className="mb-4 space-y-3 rounded-xl border border-primary/25 bg-primary/5 p-4"
+      onSubmit={(e) => void handleSubmit(e)}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -156,8 +166,8 @@ export function RecordEnrollmentPayment({
           </p>
         </div>
         <button
-          type="button"
           className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+          type="button"
           onClick={reset}
         >
           Cancel
@@ -166,11 +176,13 @@ export function RecordEnrollmentPayment({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">Currency received</span>
+          <span className="mb-1 block font-medium text-slate-700">
+            Currency received
+          </span>
           <select
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             value={paymentCurrency}
             onChange={(e) => setPaymentCurrency(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           >
             {currencies.length === 0 ? (
               <option value={paymentCurrency}>{paymentCurrency}</option>
@@ -189,22 +201,24 @@ export function RecordEnrollmentPayment({
             Amount ({paymentCurrency})
           </span>
           <input
-            type="number"
+            required
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             min="0.01"
             step="0.01"
-            required
+            type="number"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">Method used</span>
+          <span className="mb-1 block font-medium text-slate-700">
+            Method used
+          </span>
           <select
             required
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
             value={method}
             onChange={(e) => setMethod(e.target.value as PaymentMethodValue)}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           >
             {ADMIN_RECORD_PAYMENT_METHODS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -214,36 +228,40 @@ export function RecordEnrollmentPayment({
           </select>
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-slate-700">Payment date</span>
+          <span className="mb-1 block font-medium text-slate-700">
+            Payment date
+          </span>
           <input
+            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            max={todayLocalDateInput()}
             type="date"
             value={paidDate}
-            max={todayLocalDateInput()}
             onChange={(e) => setPaidDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
           />
         </label>
       </div>
 
-      {previewBase != null && paymentCurrency !== baseCode && selectedCurrency && (
-        <p className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
-          Ledger credit:{" "}
-          <strong>{formatMoney(baseCode, previewBase)}</strong>
-          {" · "}
-          rate 1 {paymentCurrency} = {selectedCurrency.rateToBase} {baseCode}
-        </p>
-      )}
+      {previewBase != null &&
+        paymentCurrency !== baseCode &&
+        selectedCurrency && (
+          <p className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700">
+            Ledger credit: <strong>{formatMoney(baseCode, previewBase)}</strong>
+            {" · "}
+            rate 1 {paymentCurrency} = {selectedCurrency.rateToBase} {baseCode}
+          </p>
+        )}
 
       <label className="block text-sm">
         <span className="mb-1 block font-medium text-slate-700">
-          Payer phone <span className="font-normal text-slate-500">(optional)</span>
+          Payer phone{" "}
+          <span className="font-normal text-slate-500">(optional)</span>
         </span>
         <input
+          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="Mobile money or contact number"
           type="tel"
           value={payerPhone}
           onChange={(e) => setPayerPhone(e.target.value)}
-          placeholder="Mobile money or contact number"
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
         />
       </label>
 
@@ -252,18 +270,18 @@ export function RecordEnrollmentPayment({
           Notes <span className="font-normal text-slate-500">(optional)</span>
         </span>
         <textarea
+          className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="Receipt no., bank reference, teller, etc."
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Receipt no., bank reference, teller, etc."
-          className="w-full resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30"
         />
       </label>
 
       <button
-        type="submit"
-        disabled={busy}
         className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-bold text-white hover:bg-primary/90 disabled:opacity-60"
+        disabled={busy}
+        type="submit"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Save payment record

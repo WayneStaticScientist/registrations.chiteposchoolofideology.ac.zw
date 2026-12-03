@@ -18,7 +18,12 @@ import { BulkImportStudentsModal } from "@/components/enrollments/BulkImportStud
 import { EnrollmentDetailDrawer } from "@/components/enrollments/EnrollmentDetailDrawer";
 import api, { AcademicCoursePayload, getAcademicCourses } from "@/services/api";
 
-type EnrollmentStage = "all" | "pending" | "accepted" | "registered" | "certified";
+type EnrollmentStage =
+  | "all"
+  | "pending"
+  | "accepted"
+  | "registered"
+  | "certified";
 
 interface Enrollment {
   _id: string;
@@ -40,10 +45,19 @@ interface Enrollment {
 
 type ListResponse = {
   data: Enrollment[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 };
 
-const STAGE_TABS: { id: EnrollmentStage; label: string; description: string }[] = [
+const STAGE_TABS: {
+  id: EnrollmentStage;
+  label: string;
+  description: string;
+}[] = [
   {
     id: "all",
     label: "All",
@@ -74,6 +88,7 @@ const STAGE_TABS: { id: EnrollmentStage; label: string; description: string }[] 
 function amountDue(enrollment: Enrollment): number {
   const billed = enrollment.financials?.totalBilled ?? 0;
   const paid = enrollment.financials?.totalPaid ?? 0;
+
   return Math.max(0, billed - paid);
 }
 
@@ -102,6 +117,7 @@ export default function EnrollmentsPage() {
 
   useEffect(() => {
     const paramId = new URLSearchParams(window.location.search).get("id");
+
     if (paramId) {
       setSelectedId(paramId);
     }
@@ -116,7 +132,11 @@ export default function EnrollmentsPage() {
       const fees = feesRes.data?.data ?? [];
       const total = fees
         .filter((f: { isMandatory?: boolean }) => f.isMandatory)
-        .reduce((sum: number, f: { amount: number }) => sum + (f.amount ?? 0), 0);
+        .reduce(
+          (sum: number, f: { amount: number }) => sum + (f.amount ?? 0),
+          0,
+        );
+
       setMandatoryTotal(total);
     } catch (err) {
       console.error("Failed to fetch fees", err);
@@ -135,6 +155,7 @@ export default function EnrollmentsPage() {
           limit: 25,
         },
       });
+
       setEnrollments(res.data?.data ?? []);
       if (res.data?.pagination) {
         setPagination(res.data.pagination);
@@ -160,12 +181,14 @@ export default function EnrollmentsPage() {
     try {
       const res = await api.post("/enrollments/admin/sync-billing");
       const d = res.data?.data;
+
       await fetchEnrollments();
       alert(
         `Billing validated.\n\nMandatory total: USD ${(d?.mandatoryTotal ?? 0).toFixed(2)}\nAccepted/registered enrollments: ${d?.enrollmentsEligible ?? 0}\nUpdated: ${d?.enrollmentsUpdated ?? 0}\nAlready correct: ${d?.enrollmentsAlreadyCorrect ?? 0}`,
       );
     } catch (error: unknown) {
       const axiosErr = error as { response?: { data?: { error?: string } } };
+
       alert(axiosErr.response?.data?.error || "Failed to validate billing.");
     } finally {
       setSyncingBilling(false);
@@ -207,7 +230,8 @@ export default function EnrollmentsPage() {
             Enrollments
           </h1>
           <p className="text-zinc-500">
-            Review applications, fees, payments, and certifications in one place.
+            Review applications, fees, payments, and certifications in one
+            place.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 sm:items-stretch">
@@ -220,31 +244,31 @@ export default function EnrollmentsPage() {
             </p>
           </div>
           <button
-            type="button"
-            disabled={syncingBilling}
-            onClick={() => void handleValidateBilling()}
             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:opacity-60"
+            disabled={syncingBilling}
             title="Apply current mandatory fee total to all accepted and registered enrollments"
+            type="button"
+            onClick={() => void handleValidateBilling()}
           >
             {syncingBilling ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <RefreshCw size={17} className="text-primary" />
+              <RefreshCw className="text-primary" size={17} />
             )}
             Validate billing
           </button>
           <button
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50"
             type="button"
             onClick={() => setBulkOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-zinc-200 bg-white px-4 py-3 text-sm font-bold text-zinc-800 shadow-sm hover:bg-zinc-50"
           >
-            <FileSpreadsheet size={17} className="text-primary" />
+            <FileSpreadsheet className="text-primary" size={17} />
             Bulk import
           </button>
           <button
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90"
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-primary/90"
           >
             <UserPlus size={18} />
             Add student
@@ -256,13 +280,13 @@ export default function EnrollmentsPage() {
         {STAGE_TABS.map((tab) => (
           <button
             key={tab.id}
-            type="button"
-            onClick={() => selectStage(tab.id)}
             className={`rounded-xl px-4 py-2.5 text-left text-sm transition-colors ${
               stage === tab.id
                 ? "bg-primary text-white shadow-sm"
                 : "border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50"
             }`}
+            type="button"
+            onClick={() => selectStage(tab.id)}
           >
             <span className="block font-bold">{tab.label}</span>
             <span
@@ -275,30 +299,36 @@ export default function EnrollmentsPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <form onSubmit={applySearch} className="relative flex-1 min-w-[260px] max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+        <form
+          className="relative flex-1 min-w-[260px] max-w-md"
+          onSubmit={applySearch}
+        >
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
+            size={18}
+          />
           <input
-            type="search"
+            className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-24 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
             placeholder="Search by name, ID, or email…"
+            type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-24 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           <button
-            type="submit"
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white"
+            type="submit"
           >
             Search
           </button>
         </form>
         <select
+          aria-label="Filter by course applied"
+          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
           value={courseFilter}
           onChange={(e) => {
             setCourseFilter(e.target.value);
             setPage(1);
           }}
-          aria-label="Filter by course applied"
-          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
         >
           <option value="">All Courses</option>
           {availableCourses.map((course) => (
@@ -311,17 +341,19 @@ export default function EnrollmentsPage() {
 
       {activeTab && (
         <p className="text-sm text-zinc-500">
-          Showing <span className="font-semibold text-zinc-700">{activeTab.label}</span>{" "}
+          Showing{" "}
+          <span className="font-semibold text-zinc-700">{activeTab.label}</span>{" "}
           enrollments
-          {search.trim() ? ` matching “${search.trim()}”` : ""} — page {pagination.page} of{" "}
-          {pagination.totalPages} ({pagination.total} total)
+          {search.trim() ? ` matching “${search.trim()}”` : ""} — page{" "}
+          {pagination.page} of {pagination.totalPages} ({pagination.total}{" "}
+          total)
         </p>
       )}
 
       <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm">
         {loading ? (
           <div className="flex h-48 items-center justify-center">
-            <Spinner size="lg" color="success" />
+            <Spinner color="success" size="lg" />
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -348,7 +380,10 @@ export default function EnrollmentsPage() {
               <tbody className="divide-y divide-zinc-100">
                 {enrollments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-6 py-12 text-center text-zinc-500">
+                    <td
+                      className="px-6 py-12 text-center text-zinc-500"
+                      colSpan={5}
+                    >
                       No enrollments in this list.
                     </td>
                   </tr>
@@ -368,15 +403,22 @@ export default function EnrollmentsPage() {
                           <div className="font-bold text-zinc-900">
                             {enrollment.firstName} {enrollment.lastName}
                           </div>
-                          <div className="text-sm text-zinc-500">{enrollment.phoneNumber}</div>
+                          <div className="text-sm text-zinc-500">
+                            {enrollment.phoneNumber}
+                          </div>
                           {enrollment.email && (
-                            <div className="text-sm text-zinc-500">{enrollment.email}</div>
+                            <div className="text-sm text-zinc-500">
+                              {enrollment.email}
+                            </div>
                           )}
-                          {(enrollment.courseTitle || (enrollment.documentsCount ?? 0) > 0) && (
+                          {(enrollment.courseTitle ||
+                            (enrollment.documentsCount ?? 0) > 0) && (
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
                               {enrollment.courseTitle && (
                                 <span className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-                                  {enrollment.courseCode ? `${enrollment.courseCode} · ` : ""}
+                                  {enrollment.courseCode
+                                    ? `${enrollment.courseCode} · `
+                                    : ""}
                                   {enrollment.courseTitle}
                                 </span>
                               )}
@@ -395,7 +437,8 @@ export default function EnrollmentsPage() {
                         <td className="px-6 py-4 text-sm">
                           <div className="font-medium text-zinc-800">
                             ${billed.toFixed(2)}{" "}
-                            <span className="text-zinc-400">/</span> ${paid.toFixed(2)}
+                            <span className="text-zinc-400">/</span> $
+                            {paid.toFixed(2)}
                           </div>
                           <div
                             className={`text-xs font-semibold ${due > 0 ? "text-amber-600" : "text-emerald-600"}`}
@@ -424,10 +467,10 @@ export default function EnrollmentsPage() {
                         <td className="px-6 py-4 text-right">
                           <div className="inline-flex items-center justify-end gap-3">
                             <Link
-                              href={`/enrollments/${enrollment._id}/academics`}
-                              onClick={(e) => e.stopPropagation()}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                              href={`/enrollments/${enrollment._id}/academics`}
                               title="View attendance heatmap and quiz scores"
+                              onClick={(e) => e.stopPropagation()}
                             >
                               <Activity size={14} />
                               Attendance &amp; quizzes
@@ -448,22 +491,23 @@ export default function EnrollmentsPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <p className="text-zinc-500">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total} records)
+            Page {pagination.page} of {pagination.totalPages} (
+            {pagination.total} records)
           </p>
           <div className="flex gap-2">
             <button
-              type="button"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page <= 1 || loading}
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Previous
             </button>
             <button
-              type="button"
-              disabled={page >= pagination.totalPages || loading}
-              onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page >= pagination.totalPages || loading}
+              type="button"
+              onClick={() => setPage((p) => p + 1)}
             >
               Next
             </button>
@@ -481,12 +525,12 @@ export default function EnrollmentsPage() {
 
       <AddStudentModal
         open={addOpen}
-        onClose={() => setAddOpen(false)}
         onAdded={(createdId) => {
           setPage(1);
           void fetchEnrollments();
           setSelectedId(createdId);
         }}
+        onClose={() => setAddOpen(false)}
       />
 
       <BulkImportStudentsModal

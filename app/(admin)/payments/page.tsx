@@ -50,7 +50,12 @@ type PaymentRecord = PaymentReceiptData & {
 
 type HistoryResponse = {
   data: PaymentRecord[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
   summary: {
     totalRecords: number;
     totalPaidAmount: number;
@@ -64,6 +69,7 @@ function statusClass(status: string) {
   if (status === "paid") return "bg-emerald-100 text-emerald-800";
   if (status === "failed") return "bg-rose-100 text-rose-800";
   if (status === "reversed") return "bg-slate-200 text-slate-700";
+
   return "bg-amber-100 text-amber-900";
 }
 
@@ -108,7 +114,9 @@ export default function PaymentHistoryPage() {
   const [method, setMethod] = useState("");
   const [channel, setChannel] = useState("");
   const [currency, setCurrency] = useState("");
-  const [currencies, setCurrencies] = useState<{ code: string; name: string }[]>([]);
+  const [currencies, setCurrencies] = useState<
+    { code: string; name: string }[]
+  >([]);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
@@ -126,9 +134,8 @@ export default function PaymentHistoryPage() {
     reversedAmount?: number;
   }>({ totalRecords: 0, totalPaidAmount: 0 });
   const [reverifyingId, setReverifyingId] = useState<string | null>(null);
-  const [reverseTarget, setReverseTarget] = useState<ReversiblePaymentTarget | null>(
-    null,
-  );
+  const [reverseTarget, setReverseTarget] =
+    useState<ReversiblePaymentTarget | null>(null);
   const [banner, setBanner] = useState<{
     tone: "success" | "info" | "error";
     text: string;
@@ -140,6 +147,7 @@ export default function PaymentHistoryPage() {
         const res = await api.get<{ data: { code: string; name: string }[] }>(
           "/payments/currencies",
         );
+
         setCurrencies(res.data?.data ?? []);
       } catch {
         /* ignore */
@@ -169,6 +177,7 @@ export default function PaymentHistoryPage() {
           limit: 50,
         },
       });
+
       setRows(res.data.data ?? []);
       setPagination(res.data.pagination);
       setSummary(res.data.summary);
@@ -220,6 +229,7 @@ export default function PaymentHistoryPage() {
         limit: 2000,
       },
     });
+
     return res.data;
   };
 
@@ -228,13 +238,17 @@ export default function PaymentHistoryPage() {
     try {
       const res = await fetchAllFiltered();
       const allReceipts = (res.data ?? []).map(toReceipt);
+
       await downloadPaymentHistoryReportPdf(
         allReceipts,
         res.summary,
         filterNote || "All matching records",
       );
     } catch {
-      setBanner({ tone: "error", text: "Could not export payment history PDF." });
+      setBanner({
+        tone: "error",
+        text: "Could not export payment history PDF.",
+      });
     } finally {
       setExportingPdf(false);
     }
@@ -244,6 +258,7 @@ export default function PaymentHistoryPage() {
     setExportingCsv(true);
     try {
       const res = await fetchAllFiltered();
+
       exportToCsv(
         `Payment_history_${new Date().toISOString().slice(0, 10)}.csv`,
         [
@@ -283,7 +298,7 @@ export default function PaymentHistoryPage() {
           r.originalCurrencyCode ?? "",
           r.exchangeRateToBase ?? "",
           r.payedAt ? new Date(r.payedAt).toISOString() : "",
-          (r.initiatedAt || r.createdAt)
+          r.initiatedAt || r.createdAt
             ? new Date((r.initiatedAt || r.createdAt)!).toISOString()
             : "",
           r.recordedByEmail ?? "",
@@ -294,7 +309,10 @@ export default function PaymentHistoryPage() {
         ]),
       );
     } catch {
-      setBanner({ tone: "error", text: "Could not export payment history CSV." });
+      setBanner({
+        tone: "error",
+        text: "Could not export payment history CSV.",
+      });
     } finally {
       setExportingCsv(false);
     }
@@ -312,6 +330,7 @@ export default function PaymentHistoryPage() {
       }>(`/payments/admin/${row._id}/reverify`);
 
       const { newStatus, paynowStatus, balanceCredited, message } = res.data;
+
       if (newStatus === "paid") {
         setBanner({
           tone: "success",
@@ -333,6 +352,7 @@ export default function PaymentHistoryPage() {
       await load();
     } catch (err: unknown) {
       const axiosErr = err as { response?: { data?: { error?: string } } };
+
       setBanner({
         tone: "error",
         text:
@@ -356,26 +376,34 @@ export default function PaymentHistoryPage() {
             Payment history
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">
-            All Paynow and registrar-recorded transactions. Re-verify pending Paynow
-            payments, reverse erroneous entries with an audit trail, and export full
-            reports.
+            All Paynow and registrar-recorded transactions. Re-verify pending
+            Paynow payments, reverse erroneous entries with an audit trail, and
+            export full reports.
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex flex-wrap gap-3 rounded-2xl border border-zinc-200 bg-white px-5 py-4 shadow-sm">
             <div>
-              <p className="text-xs font-bold uppercase text-zinc-400">Records</p>
-              <p className="text-lg font-bold text-slate-800">{summary.totalRecords}</p>
+              <p className="text-xs font-bold uppercase text-zinc-400">
+                Records
+              </p>
+              <p className="text-lg font-bold text-slate-800">
+                {summary.totalRecords}
+              </p>
             </div>
             <div className="border-l border-zinc-200 pl-3">
-              <p className="text-xs font-bold uppercase text-zinc-400">Paid (filtered)</p>
+              <p className="text-xs font-bold uppercase text-zinc-400">
+                Paid (filtered)
+              </p>
               <p className="text-lg font-bold text-emerald-700">
                 USD {summary.totalPaidAmount.toFixed(2)}
               </p>
             </div>
             {(summary.pendingCount ?? 0) > 0 && (
               <div className="border-l border-zinc-200 pl-3">
-                <p className="text-xs font-bold uppercase text-amber-500">Pending</p>
+                <p className="text-xs font-bold uppercase text-amber-500">
+                  Pending
+                </p>
                 <p className="text-lg font-bold text-amber-700">
                   {summary.pendingCount}
                 </p>
@@ -383,19 +411,22 @@ export default function PaymentHistoryPage() {
             )}
             {(summary.reversedCount ?? 0) > 0 && (
               <div className="border-l border-zinc-200 pl-3">
-                <p className="text-xs font-bold uppercase text-zinc-400">Reversed</p>
+                <p className="text-xs font-bold uppercase text-zinc-400">
+                  Reversed
+                </p>
                 <p className="text-lg font-bold text-slate-600">
-                  {summary.reversedCount} (USD {(summary.reversedAmount ?? 0).toFixed(2)})
+                  {summary.reversedCount} (USD{" "}
+                  {(summary.reversedAmount ?? 0).toFixed(2)})
                 </p>
               </div>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
             <button
-              type="button"
-              disabled={loading || summary.totalRecords === 0 || exportingCsv}
-              onClick={() => void handleExportCsv()}
               className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm font-bold text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+              disabled={loading || summary.totalRecords === 0 || exportingCsv}
+              type="button"
+              onClick={() => void handleExportCsv()}
             >
               {exportingCsv ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -405,10 +436,10 @@ export default function PaymentHistoryPage() {
               Export CSV
             </button>
             <button
-              type="button"
-              disabled={loading || summary.totalRecords === 0 || exportingPdf}
-              onClick={() => void handleDownloadReportPdf()}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+              disabled={loading || summary.totalRecords === 0 || exportingPdf}
+              type="button"
+              onClick={() => void handleDownloadReportPdf()}
             >
               {exportingPdf ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -432,14 +463,14 @@ export default function PaymentHistoryPage() {
           }`}
         >
           <span className="flex items-center gap-2">
-            <CheckCircle2 size={16} className="shrink-0" />
+            <CheckCircle2 className="shrink-0" size={16} />
             {banner.text}
           </span>
           <button
+            aria-label="Dismiss notification"
+            className="rounded-md p-1 hover:bg-black/5"
             type="button"
             onClick={() => setBanner(null)}
-            className="rounded-md p-1 hover:bg-black/5"
-            aria-label="Dismiss notification"
           >
             <X size={16} />
           </button>
@@ -447,8 +478,8 @@ export default function PaymentHistoryPage() {
       )}
 
       <form
-        onSubmit={applyFilters}
         className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+        onSubmit={applyFilters}
       >
         <div className="flex flex-wrap items-end gap-3">
           <div className="relative min-w-[220px] flex-1">
@@ -457,19 +488,19 @@ export default function PaymentHistoryPage() {
               size={18}
             />
             <input
-              type="search"
+              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm"
               placeholder="Name, ID, email, reference, phone, notes…"
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-3 text-sm"
             />
           </div>
           <div>
             <label className="text-xs font-bold text-zinc-500">Status</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All</option>
               <option value="paid">Paid</option>
@@ -481,9 +512,9 @@ export default function PaymentHistoryPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Method</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={method}
               onChange={(e) => setMethod(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All</option>
               {ADMIN_RECORD_PAYMENT_METHODS.map((opt) => (
@@ -496,9 +527,9 @@ export default function PaymentHistoryPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Source</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={channel}
               onChange={(e) => setChannel(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All</option>
               <option value="admin">Registrar (manual)</option>
@@ -509,9 +540,9 @@ export default function PaymentHistoryPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">Currency</label>
             <select
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             >
               <option value="">All</option>
               {currencies.map((c) => (
@@ -524,32 +555,32 @@ export default function PaymentHistoryPage() {
           <div>
             <label className="text-xs font-bold text-zinc-500">From</label>
             <input
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             />
           </div>
           <div>
             <label className="text-xs font-bold text-zinc-500">To</label>
             <input
+              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
-              className="mt-1 block rounded-lg border border-zinc-200 px-3 py-2 text-sm"
             />
           </div>
           <div className="flex gap-2">
             <button
-              type="submit"
               className="rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-bold text-white"
+              type="submit"
             >
               Apply
             </button>
             <button
+              className="rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
               type="button"
               onClick={resetFilters}
-              className="rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-zinc-600 hover:bg-zinc-50"
             >
               Reset
             </button>
@@ -590,16 +621,21 @@ export default function PaymentHistoryPage() {
                   const when = formatExactDateTimeTable(
                     row.payedAt || row.initiatedAt || row.createdAt,
                   );
+
                   return (
                     <tr key={row._id} className="align-top hover:bg-zinc-50/80">
                       <td className="whitespace-nowrap px-4 py-3 text-xs leading-snug text-zinc-700">
                         <span className="block font-medium">{when.date}</span>
                         {when.time ? (
-                          <span className="block text-zinc-500">{when.time}</span>
+                          <span className="block text-zinc-500">
+                            {when.time}
+                          </span>
                         ) : null}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">{row.payer.name}</p>
+                        <p className="font-semibold text-slate-900">
+                          {row.payer.name}
+                        </p>
                         {(row.payer.email || row.payer.phone) && (
                           <p className="text-xs text-zinc-500">
                             {[row.payer.email, row.payer.phone]
@@ -614,7 +650,10 @@ export default function PaymentHistoryPage() {
                       <td className="px-4 py-3 text-zinc-700">
                         <span className="block">{methodLabel(row)}</span>
                         {row.notes ? (
-                          <span className="mt-0.5 block max-w-[12rem] truncate text-xs text-zinc-400" title={row.notes}>
+                          <span
+                            className="mt-0.5 block max-w-[12rem] truncate text-xs text-zinc-400"
+                            title={row.notes}
+                          >
                             {row.notes}
                           </span>
                         ) : null}
@@ -630,6 +669,7 @@ export default function PaymentHistoryPage() {
                       <td className="whitespace-nowrap px-4 py-3 font-bold text-slate-900">
                         {(() => {
                           const cell = formatPaymentAmountCell(row);
+
                           return (
                             <>
                               <span
@@ -657,7 +697,9 @@ export default function PaymentHistoryPage() {
                             className="mt-1 block max-w-[12rem] text-xs text-zinc-500"
                             title={row.reversalReason}
                           >
-                            {row.reversedByEmail ? `${row.reversedByEmail}: ` : ""}
+                            {row.reversedByEmail
+                              ? `${row.reversedByEmail}: `
+                              : ""}
                             {row.reversalReason}
                           </span>
                         ) : null}
@@ -668,23 +710,25 @@ export default function PaymentHistoryPage() {
                       <td className="sticky right-0 z-10 bg-white px-4 py-3 pr-5 shadow-[-6px_0_12px_-8px_rgba(0,0,0,0.12)]">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
-                            type="button"
-                            onClick={() => void downloadPaymentReceiptPdf(receipt)}
                             className="inline-flex shrink-0 items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/5"
+                            type="button"
+                            onClick={() =>
+                              void downloadPaymentReceiptPdf(receipt)
+                            }
                           >
-                            <FileText size={13} className="shrink-0" />
+                            <FileText className="shrink-0" size={13} />
                             PDF
                           </button>
                           {row.status === "pending" && row.canReverify && (
                             <button
-                              type="button"
-                              disabled={reverifyingId === row._id}
-                              onClick={() => void handleReverify(row)}
                               className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                              disabled={reverifyingId === row._id}
                               title="Poll Paynow for live transaction status"
+                              type="button"
+                              onClick={() => void handleReverify(row)}
                             >
                               {reverifyingId === row._id ? (
-                                <Loader2 size={13} className="animate-spin" />
+                                <Loader2 className="animate-spin" size={13} />
                               ) : (
                                 <RefreshCw size={13} />
                               )}
@@ -693,6 +737,8 @@ export default function PaymentHistoryPage() {
                           )}
                           {row.status === "paid" && (
                             <button
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                              title="Reverse this payment"
                               type="button"
                               onClick={() =>
                                 setReverseTarget({
@@ -704,8 +750,6 @@ export default function PaymentHistoryPage() {
                                   methodLabel: methodLabel(row),
                                 })
                               }
-                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                              title="Reverse this payment"
                             >
                               <RotateCcw size={13} />
                               Reverse
@@ -725,23 +769,24 @@ export default function PaymentHistoryPage() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between text-sm">
           <p className="text-zinc-500">
-            Page {pagination.page} of {pagination.totalPages} ({pagination.total}{" "}
-            records) — CSV &amp; PDF exports include all matching records
+            Page {pagination.page} of {pagination.totalPages} (
+            {pagination.total} records) — CSV &amp; PDF exports include all
+            matching records
           </p>
           <div className="flex gap-2">
             <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page <= 1}
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               Previous
             </button>
             <button
-              type="button"
-              disabled={page >= pagination.totalPages}
-              onClick={() => setPage((p) => p + 1)}
               className="rounded-lg border border-zinc-200 px-3 py-1.5 disabled:opacity-40"
+              disabled={page >= pagination.totalPages}
+              type="button"
+              onClick={() => setPage((p) => p + 1)}
             >
               Next
             </button>

@@ -61,6 +61,7 @@ function shiftMonth(monthValue: string, delta: number): string {
     (Number(mRaw) || now.getMonth() + 1) - 1 + delta,
     1,
   );
+
   return toMonthInputValue(date);
 }
 
@@ -82,12 +83,18 @@ function ChartCard({
   );
 }
 
-export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean }) {
+export function AdminAnalyticsCharts({
+  compact = false,
+}: {
+  compact?: boolean;
+}) {
   const now = useMemo(() => new Date(), []);
   const currentYear = now.getFullYear();
 
   const [groupBy, setGroupBy] = useState<AnalyticsGroupBy>("day");
-  const [selectedMonth, setSelectedMonth] = useState(() => toMonthInputValue(now));
+  const [selectedMonth, setSelectedMonth] = useState(() =>
+    toMonthInputValue(now),
+  );
   const [selectedYear, setSelectedYear] = useState(() => currentYear);
   const [fromYear, setFromYear] = useState(() => currentYear - 4);
   const [toYear, setToYear] = useState(() => currentYear);
@@ -98,9 +105,11 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
 
   const yearOptions = useMemo(() => {
     const list: number[] = [];
+
     for (let y = currentYear + 1; y >= currentYear - 10; y--) {
       list.push(y);
     }
+
     return list;
   }, [currentYear]);
 
@@ -111,6 +120,7 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
     if (groupBy === "month") {
       return { ...rangeForYear(selectedYear), daysInMonth: 31 };
     }
+
     return { ...rangeForYearSpan(fromYear, toYear), daysInMonth: 31 };
   }, [groupBy, selectedMonth, selectedYear, fromYear, toYear]);
 
@@ -131,6 +141,7 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
           params: { groupBy, startDate, endDate, timezone },
         },
       );
+
       setRaw(res.data.data);
     } catch {
       setError("Could not load chart data.");
@@ -144,14 +155,25 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
     const timer = window.setTimeout(() => {
       void fetchAnalytics();
     }, 200);
+
     return () => window.clearTimeout(timer);
   }, [fetchAnalytics]);
 
   const chartData = useMemo(() => {
     if (!raw) return [];
     const payments = fillAnalyticsSeries(raw.payments, start, end, groupBy);
-    const enrollments = fillAnalyticsSeries(raw.enrollments, start, end, groupBy);
-    const certifications = fillAnalyticsSeries(raw.certifications, start, end, groupBy);
+    const enrollments = fillAnalyticsSeries(
+      raw.enrollments,
+      start,
+      end,
+      groupBy,
+    );
+    const certifications = fillAnalyticsSeries(
+      raw.certifications,
+      start,
+      end,
+      groupBy,
+    );
 
     return payments.map((p, i) => ({
       period: p.period,
@@ -180,11 +202,13 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
         month: "long",
         year: "numeric",
       });
+
       return `${monthLabel} (Days 1–${daysInMonth})`;
     }
     if (groupBy === "month") {
       return `Year ${selectedYear} (Jan–Dec)`;
     }
+
     return `${Math.min(fromYear, toYear)}–${Math.max(fromYear, toYear)}`;
   }, [groupBy, start, daysInMonth, selectedYear, fromYear, toYear]);
 
@@ -204,6 +228,7 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
         tick: { fontSize: 11 },
       };
     }
+
     return {
       dataKey: "label",
       interval: 0,
@@ -222,7 +247,8 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
             Trends &amp; collections
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Payments (paid), new enrollments, and certificates issued — {periodCaption}.
+            Payments (paid), new enrollments, and certificates issued —{" "}
+            {periodCaption}.
           </p>
         </div>
       )}
@@ -234,14 +260,14 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
             {MODE_TABS.map((tab) => (
               <button
                 key={tab.value}
-                type="button"
-                onClick={() => setGroupBy(tab.value)}
-                title={tab.hint}
                 className={`rounded-lg px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                   groupBy === tab.value
                     ? "bg-primary text-white shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
+                title={tab.hint}
+                type="button"
+                onClick={() => setGroupBy(tab.value)}
               >
                 {tab.label}
               </button>
@@ -255,34 +281,34 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 Month:
               </span>
               <button
+                aria-label="Previous month"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setSelectedMonth((m) => shiftMonth(m, -1))}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Previous month"
               >
                 <ChevronLeft size={16} />
               </button>
               <input
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
                 type="month"
                 value={selectedMonth}
                 onChange={(e) => {
                   if (e.target.value) setSelectedMonth(e.target.value);
                 }}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
               />
               <button
+                aria-label="Next month"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setSelectedMonth((m) => shiftMonth(m, 1))}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Next month"
               >
                 <ChevronRight size={16} />
               </button>
               {selectedMonth !== toMonthInputValue(now) && (
                 <button
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                   type="button"
                   onClick={() => setSelectedMonth(toMonthInputValue(now))}
-                  className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                 >
                   This month
                 </button>
@@ -296,17 +322,17 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 Year:
               </span>
               <button
+                aria-label="Previous year"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setSelectedYear((y) => y - 1)}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Previous year"
               >
                 <ChevronLeft size={16} />
               </button>
               <select
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/15"
               >
                 {yearOptions.map((y) => (
                   <option key={y} value={y}>
@@ -315,18 +341,18 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 ))}
               </select>
               <button
+                aria-label="Next year"
+                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
                 type="button"
                 onClick={() => setSelectedYear((y) => y + 1)}
-                className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-600 hover:bg-slate-100"
-                aria-label="Next year"
               >
                 <ChevronRight size={16} />
               </button>
               {selectedYear !== currentYear && (
                 <button
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                   type="button"
                   onClick={() => setSelectedYear(currentYear)}
-                  className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/5"
                 >
                   This year
                 </button>
@@ -340,10 +366,10 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 Years:
               </span>
               <select
+                aria-label="From year"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
                 value={fromYear}
                 onChange={(e) => setFromYear(Number(e.target.value))}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
-                aria-label="From year"
               >
                 {yearOptions.map((y) => (
                   <option key={`from-${y}`} value={y}>
@@ -353,10 +379,10 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
               </select>
               <span className="text-xs text-slate-400">to</span>
               <select
+                aria-label="To year"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
                 value={toYear}
                 onChange={(e) => setToYear(Number(e.target.value))}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary focus:bg-white focus:outline-none"
-                aria-label="To year"
               >
                 {yearOptions.map((y) => (
                   <option key={`to-${y}`} value={y}>
@@ -381,7 +407,9 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Enrollments
             </p>
-            <p className="mt-1 text-lg font-bold text-slate-800">{totals.enrollments}</p>
+            <p className="mt-1 text-lg font-bold text-slate-800">
+              {totals.enrollments}
+            </p>
           </div>
           <div className="rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/80">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -405,23 +433,36 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
           <ChartCard
-            title="Payments collected"
             subtitle={`Paid amounts · ${periodCaption}`}
+            title="Payments collected"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <ResponsiveContainer height="100%" width="100%">
+              <AreaChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
                 <defs>
-                  <linearGradient id="payGradient" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="payGradient" x1="0" x2="0" y1="0" y2="1">
                     <stop offset="0%" stopColor="#008A2E" stopOpacity={0.35} />
-                    <stop offset="100%" stopColor="#008A2E" stopOpacity={0.02} />
+                    <stop
+                      offset="100%"
+                      stopColor="#008A2E"
+                      stopOpacity={0.02}
+                    />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                 <XAxis {...xAxisProps} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} width={48} />
+                <YAxis
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(v) => `$${v}`}
+                  width={48}
+                />
                 <Tooltip
                   formatter={(value) => [
-                    formatMoney(typeof value === "number" ? value : Number(value) || 0),
+                    formatMoney(
+                      typeof value === "number" ? value : Number(value) || 0,
+                    ),
                     "Collected",
                   ]}
                   labelFormatter={(_, payload) =>
@@ -432,25 +473,32 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                   }
                 />
                 <Area
-                  type="monotone"
                   dataKey="payments"
+                  fill="url(#payGradient)"
                   stroke="#008A2E"
                   strokeWidth={2}
-                  fill="url(#payGradient)"
+                  type="monotone"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
 
           <ChartCard
-            title="New enrollments"
             subtitle={`Applications submitted · ${periodCaption}`}
+            title="New enrollments"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <ResponsiveContainer height="100%" width="100%">
+              <BarChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                 <XAxis {...xAxisProps} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 11 }}
+                  width={32}
+                />
                 <Tooltip
                   formatter={(value) => [
                     typeof value === "number" ? value : Number(value) || 0,
@@ -466,22 +514,29 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 <Bar
                   dataKey="enrollments"
                   fill="#008A2E"
-                  radius={[6, 6, 0, 0]}
                   maxBarSize={40}
+                  radius={[6, 6, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
 
           <ChartCard
-            title="Certifications issued"
             subtitle={`Certificates issued · ${periodCaption}`}
+            title="Certifications issued"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <ResponsiveContainer height="100%" width="100%">
+              <BarChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                 <XAxis {...xAxisProps} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 11 }}
+                  width={32}
+                />
                 <Tooltip
                   formatter={(value) => [
                     typeof value === "number" ? value : Number(value) || 0,
@@ -497,24 +552,31 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 <Legend />
                 <Bar
                   dataKey="certifications"
-                  name="Issued"
                   fill="#047857"
-                  radius={[6, 6, 0, 0]}
                   maxBarSize={40}
+                  name="Issued"
+                  radius={[6, 6, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
 
           <ChartCard
-            title="Combined activity"
             subtitle={`Enrollments vs certificates · ${periodCaption}`}
+            title="Combined activity"
           >
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <ResponsiveContainer height="100%" width="100%">
+              <BarChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" />
                 <XAxis {...xAxisProps} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} width={32} />
+                <YAxis
+                  allowDecimals={false}
+                  tick={{ fontSize: 11 }}
+                  width={32}
+                />
                 <Tooltip
                   labelFormatter={(_, payload) =>
                     formatPeriodTooltipTitle(
@@ -526,17 +588,17 @@ export function AdminAnalyticsCharts({ compact = false }: { compact?: boolean })
                 <Legend />
                 <Bar
                   dataKey="enrollments"
-                  name="Enrollments"
                   fill="#008A2E"
-                  radius={[4, 4, 0, 0]}
                   maxBarSize={28}
+                  name="Enrollments"
+                  radius={[4, 4, 0, 0]}
                 />
                 <Bar
                   dataKey="certifications"
-                  name="Certificates"
                   fill="#64748b"
-                  radius={[4, 4, 0, 0]}
                   maxBarSize={28}
+                  name="Certificates"
+                  radius={[4, 4, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>

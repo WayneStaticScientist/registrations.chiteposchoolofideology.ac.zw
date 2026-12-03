@@ -42,7 +42,10 @@ export function stripNotificationMarkup(input: string): string {
     .trim();
 }
 
-function renderInlineSegments(text: string, variant: "body" | "title" = "body") {
+function renderInlineSegments(
+  text: string,
+  variant: "body" | "title" = "body",
+) {
   const regex = /(\[\[gold\]\][\s\S]*?\[\[\/gold\]\]|\*\*[^*]+\*\*)/gi;
   const parts = text.split(regex);
 
@@ -51,6 +54,7 @@ function renderInlineSegments(text: string, variant: "body" | "title" = "body") 
 
     if (/^\[\[gold\]\][\s\S]*\[\[\/gold\]\]$/i.test(part)) {
       const inner = part.replace(/^\[\[gold\]\]|\[\[\/gold\]\]$/gi, "");
+
       if (variant === "title") {
         return (
           <span key={idx} className="font-extrabold text-amber-600">
@@ -58,6 +62,7 @@ function renderInlineSegments(text: string, variant: "body" | "title" = "body") 
           </span>
         );
       }
+
       return (
         <span
           key={idx}
@@ -90,16 +95,21 @@ export function FormattedNotificationText({
   className?: string;
 }) {
   if (variant === "title") {
-    return <span className={className}>{renderInlineSegments(text, "title")}</span>;
+    return (
+      <span className={className}>{renderInlineSegments(text, "title")}</span>
+    );
   }
 
   const lines = String(text ?? "").split("\n");
+
   return (
     <div className={`space-y-1.5 ${className}`}>
       {lines.map((line, i) => {
         const trimmed = line.trim();
+
         if (!trimmed) return <div key={i} className="h-1.5" />;
         const isBullet = trimmed.startsWith("• ") || trimmed.startsWith("- ");
+
         if (isBullet) {
           return (
             <div key={i} className="flex items-start gap-2 pl-1">
@@ -110,6 +120,7 @@ export function FormattedNotificationText({
             </div>
           );
         }
+
         return (
           <p key={i} className="leading-relaxed">
             {renderInlineSegments(line, "body")}
@@ -163,12 +174,17 @@ export function getCategoryMeta(category: NotificationCategory) {
 export function formatRelativeTime(iso: string) {
   const date = new Date(iso);
   const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+
   if (diffSec < 60) return "Just now";
   const mins = Math.floor(diffSec / 60);
+
   if (mins < 60) return `${mins}m ago`;
   const hrs = Math.floor(mins / 60);
+
   if (hrs < 24) return `${hrs}h ago`;
   const days = Math.floor(hrs / 24);
+
   if (days < 7) return `${days}d ago`;
+
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }

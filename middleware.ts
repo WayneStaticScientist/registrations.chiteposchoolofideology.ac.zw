@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+
 import { NextResponse } from "next/server";
 
 const PUBLIC_PREFIXES = ["/login"];
@@ -13,14 +14,17 @@ function payloadHasAdmin(payload: AccessPayload): boolean {
   if (Array.isArray(payload.roles) && payload.roles.length > 0) {
     return payload.roles.includes("admin");
   }
+
   return payload.role === "admin";
 }
 
 function decodeAccessPayload(token: string): AccessPayload | null {
   try {
     const segment = token.split(".")[1];
+
     if (!segment) return null;
     const json = atob(segment.replace(/-/g, "+").replace(/_/g, "/"));
+
     return JSON.parse(json) as AccessPayload;
   } catch {
     return null;
@@ -30,8 +34,10 @@ function decodeAccessPayload(token: string): AccessPayload | null {
 function isAccessTokenValid(token: string | undefined): boolean {
   if (!token) return false;
   const payload = decodeAccessPayload(token);
+
   if (!payload || !payloadHasAdmin(payload)) return false;
   if (payload.exp && payload.exp * 1000 <= Date.now()) return false;
+
   return true;
 }
 
@@ -50,8 +56,10 @@ export function middleware(request: NextRequest) {
 
   if (!isAccessTokenValid(accessToken)) {
     const response = NextResponse.redirect(new URL("/login", request.url));
+
     response.cookies.delete("accessToken");
     response.cookies.delete("refreshToken");
+
     return response;
   }
 
