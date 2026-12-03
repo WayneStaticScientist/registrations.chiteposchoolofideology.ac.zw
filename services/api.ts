@@ -105,4 +105,97 @@ export const getAdminNotificationRecipients = async (q?: string) => {
   return response.data;
 };
 
+export const getAuthMe = async () => {
+  const response = await api.get("/auth/me");
+  return response.data;
+};
+
+export const getChatContacts = async () => {
+  const response = await api.get("/chat/contacts");
+  return response.data;
+};
+
+export const getMyChatRooms = async () => {
+  const response = await api.get("/chat/rooms");
+  return response.data;
+};
+
+export const createChatRoom = async (data: {
+  name?: string;
+  description?: string;
+  type: "course" | "group" | "direct";
+  courseId?: string;
+  participantIds?: string[];
+  isCourseWide?: boolean;
+}) => {
+  const response = await api.post("/chat/rooms", data);
+  return response.data;
+};
+
+export const getRoomMessages = async (roomId: string) => {
+  const response = await api.get(`/chat/rooms/${roomId}/messages`);
+  return response.data;
+};
+
+export const sendRoomMessage = async (roomId: string, content: string) => {
+  const response = await api.post(`/chat/rooms/${roomId}/messages`, { content });
+  return response.data;
+};
+
+export type CourseDocumentCategory =
+  | "government_id"
+  | "zanupf_card"
+  | "certificate"
+  | "academic_results"
+  | "other";
+
+export interface CourseDocumentRequirement {
+  key?: string;
+  label: string;
+  category: CourseDocumentCategory;
+  required: boolean;
+  maxFiles: number;
+}
+
+export interface AcademicCoursePayload {
+  code: string;
+  title: string;
+  description?: string;
+  prerequisiteCourseIds?: string[];
+  requiredDocuments?: CourseDocumentRequirement[];
+  isActive?: boolean;
+}
+
+export function getAssetUrl(assetPath: string) {
+  if (!assetPath) return "";
+  if (assetPath.startsWith("http://") || assetPath.startsWith("https://")) {
+    return assetPath;
+  }
+  const base = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/api\/v1\/?$/, "");
+  return `${base}${assetPath.startsWith("/") ? assetPath : `/${assetPath}`}`;
+}
+
+export const getAcademicCourses = async () => {
+  const response = await api.get("/academic-courses");
+  return response.data;
+};
+
+export const createAcademicCourse = async (data: AcademicCoursePayload) => {
+  const response = await api.post("/academic-courses", data);
+  return response.data;
+};
+
+export const updateAcademicCourse = async (
+  id: string,
+  data: Partial<AcademicCoursePayload>,
+) => {
+  const response = await api.patch(`/academic-courses/${id}`, data);
+  return response.data;
+};
+
+export const deleteAcademicCourse = async (id: string) => {
+  const response = await api.delete(`/academic-courses/${id}`);
+  return response.data;
+};
+
 export default api;

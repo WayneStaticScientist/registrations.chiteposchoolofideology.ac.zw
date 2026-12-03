@@ -8,12 +8,15 @@ import {
   ChevronDown,
   ChevronUp,
   CreditCard,
+  Download,
+  Eye,
   FileText,
   History,
   KeyRound,
   Loader2,
   Mail,
   MapPin,
+  Paperclip,
   Pencil,
   Phone,
   RefreshCw,
@@ -41,7 +44,18 @@ import {
   formatPaymentChannelLabel,
   formatPaymentMethodLabel,
 } from "@/lib/payment-labels";
-import api from "@/services/api";
+import api, { getAssetUrl } from "@/services/api";
+
+export type EnrollmentDocumentItem = {
+  requirementKey: string;
+  label: string;
+  category: string;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  url: string;
+  uploadedAt: string;
+};
 
 type EnrollmentRow = {
   _id: string;
@@ -55,6 +69,8 @@ type EnrollmentRow = {
   birthCity: string;
   status: string;
   createdAt: string;
+  courseId?: { _id: string; code: string; title: string } | string | null;
+  documents?: EnrollmentDocumentItem[];
   financials?: { totalBilled?: number; totalPaid?: number };
 };
 
@@ -166,6 +182,7 @@ export function EnrollmentDetailDrawer({
   const [savingDetails, setSavingDetails] = useState(false);
   const [editError, setEditError] = useState("");
   const [editSuccess, setEditSuccess] = useState("");
+  const [previewDoc, setPreviewDoc] = useState<EnrollmentDocumentItem | null>(null);
   const [editForm, setEditForm] = useState({
     firstName: "",
     lastName: "",
@@ -614,8 +631,86 @@ export function EnrollmentDetailDrawer({
                       label="Birth City"
                       value={detail.enrollment.birthCity || "—"}
                     />
+                    {detail.enrollment.courseId &&
+                      typeof detail.enrollment.courseId === "object" && (
+                        <InfoItem
+                          icon={FileText}
+                          label="Course Applied For"
+                          value={`${detail.enrollment.courseId.code} — ${detail.enrollment.courseId.title}`}
+                        />
+                      )}
                   </div>
                 )}
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <Paperclip size={18} className="text-primary" />
+                    <h3 className="font-bold text-slate-800">
+                      Submitted Documents &amp; Results
+                    </h3>
+                  </div>
+                  <span className="text-xs font-semibold text-slate-500">
+                    {detail.enrollment.documents?.length ?? 0} file
+                    {(detail.enrollment.documents?.length ?? 0) === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <div className="p-4 bg-white">
+                  {!detail.enrollment.documents || detail.enrollment.documents.length === 0 ? (
+                    <p className="text-sm text-slate-500">
+                      No supporting documents uploaded with this enrollment.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                      {detail.enrollment.documents.map((doc, idx) => {
+                        const resolvedUrl = getAssetUrl(doc.url);
+                        const sizeLabel =
+                          doc.size >= 1024 * 1024
+                            ? `${(doc.size / (1024 * 1024)).toFixed(2)} MB`
+                            : `${Math.max(1, Math.round(doc.size / 1024))} KB`;
+                        return (
+                          <div
+                            key={`${doc.requirementKey}-${idx}-${doc.url}`}
+                            className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+                                  {doc.label}
+                                </span>
+                                <span className="text-xs text-slate-400">{sizeLabel}</span>
+                              </div>
+                              <p className="mt-1 truncate text-sm font-medium text-slate-800">
+                                {doc.fileName}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setPreviewDoc(doc)}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-primary/40 hover:text-primary"
+                              >
+                                <Eye size={14} />
+                                View
+                              </button>
+                              <a
+                                href={resolvedUrl}
+                                download={doc.fileName}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/20"
+                              >
+                                <Download size={14} />
+                                Download
+                              </a>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </section>
 
               <section className="rounded-2xl border border-slate-200 overflow-hidden">
@@ -883,6 +978,12 @@ export function EnrollmentDetailDrawer({
                   enrollmentId={enrollmentId}
                   nationalId={detail.enrollment.nationalId}
                   enrollmentStatus={detail.enrollment.status}
+                  courseTitle={
+                    detail.enrollment.courseId &&
+                    typeof detail.enrollment.courseId === "object"
+                      ? detail.enrollment.courseId.title
+                      : undefined
+                  }
                   amountDue={detail.financials.amountDue}
                   initialCertificate={detail.certificate}
                   initialPerformance={detail.performance}
@@ -1019,6 +1120,80 @@ export function EnrollmentDetailDrawer({
           void load();
         }}
       />
+
+      {previewDoc && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setPreviewDoc(null)}
+        >
+          <div
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                  {previewDoc.label}
+                </p>
+                <p className="truncate text-sm font-semibold text-slate-800">
+                  {previewDoc.fileName}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={getAssetUrl(previewDoc.url)}
+                  download={previewDoc.fileName}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                >
+                  <Download size={14} />
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc(null)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center">
+              {previewDoc.mimeType.startsWith("image/") ? (
+                <img
+                  src={getAssetUrl(previewDoc.url)}
+                  alt={previewDoc.fileName}
+                  className="max-h-[75vh] max-w-full rounded-lg object-contain shadow"
+                />
+              ) : previewDoc.mimeType === "application/pdf" ||
+                previewDoc.fileName.toLowerCase().endsWith(".pdf") ? (
+                <iframe
+                  src={getAssetUrl(previewDoc.url)}
+                  title={previewDoc.fileName}
+                  className="h-[75vh] w-full rounded-lg border border-slate-200 bg-white"
+                />
+              ) : (
+                <div className="text-center space-y-3 py-12">
+                  <FileText size={40} className="mx-auto text-slate-400" />
+                  <p className="text-sm font-medium text-slate-700">
+                    Preview is not available for this file type ({previewDoc.mimeType || "file"}).
+                  </p>
+                  <a
+                    href={getAssetUrl(previewDoc.url)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white"
+                  >
+                    <Download size={16} />
+                    Open / Download File
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

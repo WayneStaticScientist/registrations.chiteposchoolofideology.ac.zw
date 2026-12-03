@@ -25,7 +25,7 @@ import {
 import { IssuedCertificateActions } from "@/components/certifications/IssuedCertificateActions";
 import { downloadBulkCertificatesPdf } from "@/lib/certificate-export";
 import { exportToCsv } from "@/lib/csv-export";
-import api from "@/services/api";
+import api, { getAcademicCourses } from "@/services/api";
 
 type EnrollmentRef = {
   _id?: string;
@@ -55,6 +55,9 @@ type CandidateRow = {
   email?: string;
   phoneNumber: string;
   status: string;
+  courseId?: string;
+  courseCode?: string;
+  courseTitle?: string;
   totalBilled: number;
   totalPaid: number;
   amountDue: number;
@@ -75,6 +78,9 @@ function toRecipient(c: CandidateRow): CertificateRecipient {
     studentName: `${c.firstName} ${c.lastName}`.trim(),
     nationalId: c.nationalId,
     status: c.status,
+    courseId: c.courseId,
+    courseCode: c.courseCode,
+    courseTitle: c.courseTitle,
     amountDue: c.amountDue,
     averageScore: c.averageScore,
     completedQuizzes: c.completedQuizzes,
@@ -96,6 +102,8 @@ export default function CertificationsPage() {
 
   // Bulk issuance workspace state
   const [mode, setMode] = useState<IssueMode>("search");
+  const [courseFilter, setCourseFilter] = useState("");
+  const [availableCourses, setAvailableCourses] = useState<Array<{ _id: string; code: string; title: string }>>([]);
   const [candidateSearch, setCandidateSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<"registered" | "accepted_or_registered">(
     "registered",
@@ -137,6 +145,12 @@ export default function CertificationsPage() {
     void loadIssued();
   }, [loadIssued]);
 
+  useEffect(() => {
+    void getAcademicCourses()
+      .then((res) => setAvailableCourses(res.courses ?? []))
+      .catch(() => setAvailableCourses([]));
+  }, []);
+
   const fetchCandidates = useCallback(
     async (overrideMode?: IssueMode) => {
       const activeMode = overrideMode ?? mode;
@@ -146,11 +160,13 @@ export default function CertificationsPage() {
           activeMode === "search"
             ? {
                 q: candidateSearch.trim() || undefined,
+                courseId: courseFilter || undefined,
                 stage: "accepted_or_registered",
                 excludeCertified: excludeCertified ? "true" : "false",
                 limit: 100,
               }
             : {
+                courseId: courseFilter || undefined,
                 stage: stageFilter,
                 feesSettled: feesSettledOnly ? "true" : "false",
                 minScore: minScore.trim() || undefined,
@@ -178,6 +194,7 @@ export default function CertificationsPage() {
     },
     [
       mode,
+      courseFilter,
       candidateSearch,
       excludeCertified,
       stageFilter,
@@ -274,7 +291,7 @@ export default function CertificationsPage() {
           name,
           en?.nationalId ?? "",
           row.issueDate ? new Date(row.issueDate).toISOString() : "",
-          row.courseName ?? "BASIC ORIENTATION COURSE",
+          row.courseName ?? "",
           row.certificateType ?? "ATTENDANCE",
           row.heldAt ?? "Harare Campus",
           row.performanceSummary ?? "",
@@ -411,6 +428,20 @@ export default function CertificationsPage() {
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary/30"
               />
             </div>
+            {availableCourses.length > 0 && (
+              <select
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                <option value="">All courses</option>
+                {availableCourses.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.code} — {c.title}
+                  </option>
+                ))}
+              </select>
+            )}
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
               <input
                 type="checkbox"
@@ -662,6 +693,12 @@ export default function CertificationsPage() {
                             {c.nationalId}
                             {c.email ? ` · ${c.email}` : ""}
                           </p>
+                          {c.courseTitle && (
+                            <span className="mt-1 inline-flex rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                              {c.courseCode ? `${c.courseCode} · ` : ""}
+                              {c.courseTitle}
+                            </span>
+                          )}
                         </td>
                         <td className="px-4 py-3">
                           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold uppercase text-emerald-800">

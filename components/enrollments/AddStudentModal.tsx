@@ -3,9 +3,16 @@
 import { Loader2, UserPlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import api from "@/services/api";
+import api, { getAcademicCourses } from "@/services/api";
 
 type InitialStatus = "accepted" | "pending" | "registered";
+
+type CourseOption = {
+  _id: string;
+  code: string;
+  title: string;
+  prerequisites?: Array<{ _id: string; code: string; title: string }>;
+};
 
 const emptyForm = {
   firstName: "",
@@ -16,6 +23,8 @@ const emptyForm = {
   countryOfResidence: "Zimbabwe",
   city: "",
   birthCity: "",
+  courseId: "",
+  bypassPrerequisites: false,
   initialStatus: "accepted" as InitialStatus,
   password: "",
 };
@@ -30,6 +39,7 @@ export function AddStudentModal({
   onAdded: (createdId: string, studentName: string) => void;
 }) {
   const [form, setForm] = useState(emptyForm);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -38,6 +48,15 @@ export function AddStudentModal({
       setForm(emptyForm);
       setError("");
       setBusy(false);
+      void getAcademicCourses()
+        .then((res) => {
+          const list: CourseOption[] = res.courses ?? [];
+          setCourses(list);
+          if (list.length > 0) {
+            setForm((prev) => ({ ...prev, courseId: prev.courseId || list[0]._id }));
+          }
+        })
+        .catch(() => setCourses([]));
     }
   }, [open]);
 
@@ -85,6 +104,8 @@ export function AddStudentModal({
           countryOfResidence: form.countryOfResidence.trim(),
           city: form.city.trim(),
           birthCity: form.birthCity.trim(),
+          courseId: form.courseId || undefined,
+          bypassPrerequisites: form.bypassPrerequisites,
           initialStatus: form.initialStatus,
           password:
             form.initialStatus === "registered" && form.password.trim()
@@ -254,6 +275,54 @@ export function AddStudentModal({
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            {courses.length > 0 && (
+              <div className="space-y-2">
+                <label className="block">
+                  <span className="mb-1 block font-bold text-slate-700">
+                    Course applying for
+                  </span>
+                  <select
+                    name="courseId"
+                    value={form.courseId}
+                    onChange={handleChange}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 font-medium outline-none focus:border-primary"
+                  >
+                    {courses.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.code} — {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {(() => {
+                  const sel = courses.find((c) => c._id === form.courseId);
+                  if (!sel?.prerequisites?.length) return null;
+                  return (
+                    <div className="space-y-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                      <p className="font-semibold">
+                        Prerequisite(s):{" "}
+                        {sel.prerequisites.map((p) => `${p.code} — ${p.title}`).join(", ")}
+                      </p>
+                      <label className="flex items-center gap-2 font-medium">
+                        <input
+                          type="checkbox"
+                          checked={form.bypassPrerequisites}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              bypassPrerequisites: e.target.checked,
+                            }))
+                          }
+                          className="h-3.5 w-3.5 accent-primary"
+                        />
+                        Admin override prerequisites for this student
+                      </label>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
             <label className="block">
               <span className="mb-1 block font-bold text-slate-700">
                 Initial enrollment status

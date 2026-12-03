@@ -20,6 +20,9 @@ export type CertificateRecipient = {
   studentName: string;
   nationalId: string;
   status?: string;
+  courseId?: string;
+  courseCode?: string;
+  courseTitle?: string;
   amountDue?: number;
   averageScore?: string | number;
   completedQuizzes?: number;
@@ -77,7 +80,8 @@ export function IssueCertificateDialog({
   onClose: () => void;
   onIssued: (result: BulkIssueResponse) => void;
 }) {
-  const [courseName, setCourseName] = useState("BASIC ORIENTATION COURSE");
+  const [courseName, setCourseName] = useState("");
+  const [useEnrolledCourse, setUseEnrolledCourse] = useState(true);
   const [certificateType, setCertificateType] = useState("ATTENDANCE");
   const [heldAt, setHeldAt] = useState("Harare Campus");
   const [issueDate, setIssueDate] = useState(todayLocalDate);
@@ -91,8 +95,21 @@ export function IssueCertificateDialog({
       setConfirmed(false);
       setError("");
       setPreviewIdx(0);
+      const distinctTitles = Array.from(
+        new Set(recipients.map((r) => r.courseTitle?.trim()).filter(Boolean)),
+      );
+      if (distinctTitles.length === 1 && distinctTitles[0]) {
+        setCourseName(distinctTitles[0]);
+        setUseEnrolledCourse(true);
+      } else if (distinctTitles.length > 1) {
+        setCourseName("");
+        setUseEnrolledCourse(true);
+      } else {
+        setCourseName("");
+        setUseEnrolledCourse(false);
+      }
     }
-  }, [open, recipients.length]);
+  }, [open, recipients]);
 
   useEffect(() => {
     if (!open) return;
@@ -122,8 +139,14 @@ export function IssueCertificateDialog({
     setBusy(true);
     setError("");
 
+    const resolvedPreviewCourseName = useEnrolledCourse
+      ? previewStudent.courseTitle?.trim() || courseName.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+      : courseName.trim() || previewStudent.courseTitle?.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME";
+
     const payload = {
-      courseName: courseName.trim() || "BASIC ORIENTATION COURSE",
+      ...(useEnrolledCourse
+        ? { useEnrolledCourseName: true }
+        : { courseName: courseName.trim() || undefined }),
       certificateType: certificateType.trim() || "ATTENDANCE",
       heldAt: heldAt.trim() || "Harare Campus",
       issueDate: issueDate
@@ -301,6 +324,11 @@ export function IssueCertificateDialog({
                         </p>
                         <p className="font-mono text-slate-500">{r.nationalId}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {r.courseTitle && (
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                              {r.courseTitle}
+                            </span>
+                          )}
                           {r.status && (
                             <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
                               {r.status}
@@ -351,15 +379,31 @@ export function IssueCertificateDialog({
                   Certificate details
                 </h3>
 
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={useEnrolledCourse}
+                    onChange={(e) => setUseEnrolledCourse(e.target.checked)}
+                    className="h-4 w-4 accent-primary"
+                  />
+                  Use each student&apos;s enrolled Course Name automatically
+                </label>
+
                 <label className="block text-xs">
                   <span className="mb-1 block font-bold text-slate-600">
-                    Course / Programme title
+                    Course / Programme title {useEnrolledCourse ? "(preview / override)" : ""}
                   </span>
                   <input
                     type="text"
-                    value={courseName}
+                    disabled={useEnrolledCourse}
+                    value={
+                      useEnrolledCourse
+                        ? previewStudent.courseTitle || courseName || "Student's Enrolled Course"
+                        : courseName
+                    }
                     onChange={(e) => setCourseName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                    placeholder="Enter course title for certificate"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold uppercase outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 disabled:opacity-70"
                   />
                 </label>
 
@@ -460,7 +504,11 @@ export function IssueCertificateDialog({
                       : new Date().toISOString()
                   }
                   studentName={previewStudent.studentName}
-                  courseName={courseName.trim() || "BASIC ORIENTATION COURSE"}
+                  courseName={
+                    useEnrolledCourse
+                      ? previewStudent.courseTitle?.trim() || courseName.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+                      : courseName.trim() || previewStudent.courseTitle?.trim() || "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME"
+                  }
                   certificateType={certificateType.trim() || "ATTENDANCE"}
                   heldAt={heldAt.trim() || "Harare Campus"}
                   templateId="issue-dialog-a4-preview"

@@ -21,7 +21,7 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
   issueDate,
   certificateId,
   performanceSummary,
-  courseName = "BASIC ORIENTATION COURSE",
+  courseName = "CHITEPO SCHOOL OF IDEOLOGY PROGRAMME",
   certificateType = "ATTENDANCE",
   heldAt = "Harare Campus",
   showQrCode = false,

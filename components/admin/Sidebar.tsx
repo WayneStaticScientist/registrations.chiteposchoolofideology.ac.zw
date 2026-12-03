@@ -3,6 +3,7 @@
 import {
   Award,
   Bell,
+  BookOpen,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -11,6 +12,7 @@ import {
   Coins,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Receipt,
   Scale,
   Settings,
@@ -126,6 +128,7 @@ export function Sidebar({
       id: "admissions",
       label: "Admissions",
       items: [
+        { name: "Courses", href: "/courses", icon: BookOpen },
         { name: "Enrollments", href: "/enrollments", icon: Users },
         { name: "Certifications", href: "/certifications", icon: Award },
       ],
@@ -145,6 +148,7 @@ export function Sidebar({
       id: "administration",
       label: "Administration",
       items: [
+        { name: "Messages", href: "/messages", icon: MessageSquare },
         { name: "Notifications", href: "/notifications", icon: Bell },
         { name: "Staff & roles", href: "/employees", icon: Briefcase },
         { name: "Audit logs", href: "/audit-logs", icon: ShieldCheck },

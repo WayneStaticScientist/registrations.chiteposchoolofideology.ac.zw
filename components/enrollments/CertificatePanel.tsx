@@ -32,6 +32,7 @@ export function CertificatePanel({
   studentName,
   nationalId = "",
   enrollmentStatus,
+  courseTitle,
   amountDue,
   initialCertificate,
   initialPerformance,
@@ -41,6 +42,7 @@ export function CertificatePanel({
   studentName: string;
   nationalId?: string;
   enrollmentStatus?: string;
+  courseTitle?: string;
   amountDue?: number;
   initialCertificate?: CertRecord | null;
   initialPerformance?: Performance | null;
@@ -242,6 +244,7 @@ export function CertificatePanel({
             studentName,
             nationalId,
             status: enrollmentStatus,
+            courseTitle,
             amountDue,
             averageScore: performance?.averageScore,
             completedQuizzes: performance?.completedQuizzes,

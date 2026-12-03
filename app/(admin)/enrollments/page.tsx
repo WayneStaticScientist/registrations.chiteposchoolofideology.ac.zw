@@ -16,7 +16,7 @@ import {
 import { AddStudentModal } from "@/components/enrollments/AddStudentModal";
 import { BulkImportStudentsModal } from "@/components/enrollments/BulkImportStudentsModal";
 import { EnrollmentDetailDrawer } from "@/components/enrollments/EnrollmentDetailDrawer";
-import api from "@/services/api";
+import api, { AcademicCoursePayload, getAcademicCourses } from "@/services/api";
 
 type EnrollmentStage = "all" | "pending" | "accepted" | "registered" | "certified";
 
@@ -29,6 +29,10 @@ interface Enrollment {
   email?: string;
   status: string;
   createdAt: string;
+  courseId?: string;
+  courseCode?: string;
+  courseTitle?: string;
+  documentsCount?: number;
   financials?: { totalBilled?: number; totalPaid?: number };
   certificateId?: string;
   certificateIssuedAt?: string;
@@ -80,6 +84,10 @@ export default function EnrollmentsPage() {
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [stage, setStage] = useState<EnrollmentStage>("all");
+  const [courseFilter, setCourseFilter] = useState("");
+  const [availableCourses, setAvailableCourses] = useState<
+    Array<AcademicCoursePayload & { _id: string }>
+  >([]);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -91,6 +99,16 @@ export default function EnrollmentsPage() {
   const [syncingBilling, setSyncingBilling] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+
+  useEffect(() => {
+    const paramId = new URLSearchParams(window.location.search).get("id");
+    if (paramId) {
+      setSelectedId(paramId);
+    }
+    getAcademicCourses()
+      .then((res) => setAvailableCourses(res.courses ?? []))
+      .catch(() => setAvailableCourses([]));
+  }, []);
 
   const fetchMandatoryTotal = useCallback(async () => {
     try {
@@ -111,6 +129,7 @@ export default function EnrollmentsPage() {
       const res = await api.get<ListResponse>("/enrollments/admin/list", {
         params: {
           stage,
+          courseId: courseFilter || undefined,
           q: search.trim() || undefined,
           page,
           limit: 25,
@@ -126,7 +145,7 @@ export default function EnrollmentsPage() {
     } finally {
       setLoading(false);
     }
-  }, [stage, search, page]);
+  }, [stage, courseFilter, search, page]);
 
   useEffect(() => {
     void fetchMandatoryTotal();
@@ -255,22 +274,40 @@ export default function EnrollmentsPage() {
         ))}
       </div>
 
-      <form onSubmit={applySearch} className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
-        <input
-          type="search"
-          placeholder="Search by name, ID, or email…"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-24 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-        />
-        <button
-          type="submit"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white"
+      <div className="flex flex-wrap items-center gap-3">
+        <form onSubmit={applySearch} className="relative flex-1 min-w-[260px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+          <input
+            type="search"
+            placeholder="Search by name, ID, or email…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="w-full rounded-xl border border-zinc-200 py-2.5 pl-10 pr-24 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+          <button
+            type="submit"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-primary px-3 py-1 text-xs font-bold text-white"
+          >
+            Search
+          </button>
+        </form>
+        <select
+          value={courseFilter}
+          onChange={(e) => {
+            setCourseFilter(e.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by course applied"
+          className="rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm font-medium text-zinc-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
         >
-          Search
-        </button>
-      </form>
+          <option value="">All Courses</option>
+          {availableCourses.map((course) => (
+            <option key={course._id} value={course._id}>
+              {course.code} — {course.title}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {activeTab && (
         <p className="text-sm text-zinc-500">
@@ -334,6 +371,22 @@ export default function EnrollmentsPage() {
                           <div className="text-sm text-zinc-500">{enrollment.phoneNumber}</div>
                           {enrollment.email && (
                             <div className="text-sm text-zinc-500">{enrollment.email}</div>
+                          )}
+                          {(enrollment.courseTitle || (enrollment.documentsCount ?? 0) > 0) && (
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              {enrollment.courseTitle && (
+                                <span className="inline-flex rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+                                  {enrollment.courseCode ? `${enrollment.courseCode} · ` : ""}
+                                  {enrollment.courseTitle}
+                                </span>
+                              )}
+                              {(enrollment.documentsCount ?? 0) > 0 && (
+                                <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                                  {enrollment.documentsCount} doc
+                                  {enrollment.documentsCount === 1 ? "" : "s"}
+                                </span>
+                              )}
+                            </div>
                           )}
                         </td>
                         <td className="px-6 py-4 font-medium text-zinc-600">

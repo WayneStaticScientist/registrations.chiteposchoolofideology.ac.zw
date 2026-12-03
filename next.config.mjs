@@ -10,6 +10,10 @@ const nextConfig = {
         source: "/api/v1/:path*",
         destination: `${apiOrigin.replace(/\/$/, "")}/api/v1/:path*`,
       },
+      {
+        source: "/uploads/:path*",
+        destination: `${apiOrigin.replace(/\/$/, "")}/uploads/:path*`,
+      },
     ];
   },
 };
